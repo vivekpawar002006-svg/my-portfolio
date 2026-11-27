@@ -1,0 +1,26 @@
+/* ============================================================
+   SUPABASE CONFIG — connected to the existing project
+   anon/publishable key is safe in the browser; RLS protects writes.
+   NEVER put a service_role key here.
+   ============================================================ */
+window.SUPA_CONFIG = {
+  url: 'https://kkcqhgllyhlnjcmidvpr.supabase.co',
+  anonKey: 'sb_publishable_Wz4lX4k7RWFcRidCAyFQ5g_mxeEkz5z',
+
+  // Supabase Auth user that is allowed to edit the portfolio
+  adminEmail: 'vivekpawar002006@gmail.com',
+
+  // This project already has these tables, so use them instead of creating
+  // a new portfolio_content table.
+  useExistingSchema: true,
+  tables: {
+    content: 'site_content',
+    projects: 'projects',
+    skills: 'skills',
+    education: 'education',
+    tools: 'tools'
+  },
+
+  // Photos uploaded from the admin panel
+  bucket: 'portfolio'
+};
