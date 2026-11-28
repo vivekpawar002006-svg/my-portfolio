@@ -170,6 +170,24 @@ h2{font-size:clamp(30px,5vw,44px);margin:0 0 28px;font-weight:700}
 @media (prefers-reduced-motion:reduce){.intro{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.js .reveal,.js .grid:not(.in)>*{opacity:1;transform:none}}
 footer{text-align:center;padding:32px 24px;color:var(--muted);font-size:14px}
+/* ---- motion polish ---- */
+html{scroll-behavior:smooth}
+nav a{position:relative}
+nav a:after{content:"";position:absolute;left:0;right:100%;bottom:-4px;height:2px;background:var(--accent);transition:right .25s}
+nav a:hover:after,nav a:focus-visible:after{right:0}
+@keyframes itemIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.about.in .facts div,.about.in .stats>div,.cwrap.in .ccard,.grid.in>.chip,.grid.in>.tool,.grid.in>.card{animation:itemIn .55s cubic-bezier(.2,.8,.3,1) backwards}
+.about.in .facts div:nth-child(n+2),.about.in .stats>div:nth-child(n+2),.cwrap.in .ccard:nth-child(n+2),.grid.in>:nth-child(n+2){animation-delay:.09s}
+.about.in .facts div:nth-child(n+3),.about.in .stats>div:nth-child(n+3),.cwrap.in .ccard:nth-child(n+3),.grid.in>:nth-child(n+3){animation-delay:.18s}
+.about.in .facts div:nth-child(n+4),.cwrap.in .ccard:nth-child(n+4),.grid.in>:nth-child(n+4){animation-delay:.27s}
+.about.in .facts div:nth-child(n+5),.cwrap.in .ccard:nth-child(n+5),.grid.in>:nth-child(n+5){animation-delay:.36s}
+.grid.in>:nth-child(n+6){animation-delay:.45s}
+.grid.in>:nth-child(n+7){animation-delay:.54s}
+.grid.in>:nth-child(n+8){animation-delay:.63s}
+.about .photo{border-radius:0;transition:transform .3s,filter .3s}
+.about .photo:hover{animation:none;transform:rotate(-1.5deg) scale(1.02);filter:brightness(1.04)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}nav a:after{display:none}}
+
 /* ---- admin driven ---- */
 .nm>span{display:block}
 .moreWrap{display:flex;justify-content:center;margin-top:36px}
