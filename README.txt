@@ -37,6 +37,10 @@ WHAT THE SQL DOES
 HOW IT WORKS AFTER SETUP
   - admin.html: login via Supabase Auth, edits auto-save (~0.5s) into the
     existing tables. Dashboard shows "Saved to Supabase".
+  - Har baar panel kholne / reload karne par email + password maanga jata
+    hai. Session browser me save nahi hoti (persistSession:false), aur purani
+    saved sessions boot par clear ho jati hain. Isliye koi doosra user
+    aapke browser par bhi bina password dashboard nahi khol sakta.
   - Uploaded photos go to Storage bucket "portfolio"; only public URLs are
     stored in the database (DB stays small).
   - portfolio.html loads the same tables and subscribes to realtime changes,
