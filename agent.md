@@ -12,6 +12,11 @@ project. The public site reflects changes live via Supabase Realtime.
 - Live admin (root redirects here): https://vivekpawar002006-svg.github.io/my-portfolio/
 - Live public portfolio: https://vivekpawar002006-svg.github.io/my-portfolio/portfolio.html
 - GitHub Pages source: `gh-pages` branch, root path `/`
+- Vercel production (deployed via CLI from `vivek-portfolio/vivek-portfolio`):
+  https://vivek-portfolio-kappa-ruby.vercel.app/ (admin at root, portfolio at `/portfolio.html`)
+  Re-deploy after site changes:
+  `VERCEL_TOKEN=<token> npx vercel@latest deploy --prod --yes --name vivek-portfolio`
+  run from `vivek-portfolio/vivek-portfolio`.
 
 ## Files
 All app files live in `vivek-portfolio/vivek-portfolio/`:
