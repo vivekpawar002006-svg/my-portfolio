@@ -37,7 +37,7 @@ WHAT THE SQL DOES
   - Adds missing columns (image_url, logo_url, sort_order) if needed.
   - Creates public Storage bucket "portfolio" with admin-only write.
   - Adds site_content / projects / skills / education / tools to the
-    realtime publication so index.html updates live.
+    realtime publication so portfolio.html updates live.
 
 HOW IT WORKS AFTER SETUP
   - admin.html: login via Supabase Auth, edits auto-save (~0.5s) into the
@@ -53,6 +53,15 @@ HOW IT WORKS AFTER SETUP
   - The root URL (index.html) sends you straight to admin.html. From the
     admin header use "View live site / Open site" to see portfolio.html.
   - Settings: change Supabase password, JSON backup/restore, reset.
+
+SEO (public page: portfolio.html)
+  - SEO title, 154-character description, canonical URL, Open Graph, Twitter
+    Card and Person JSON-LD (Vivek Pawar) are in portfolio.html.
+  - sitemap.xml and robots.txt live at the site root. Admin, root redirect
+    and config/SQL files are disallowed from indexing.
+  - Photos are WebP with srcset/sizes, lazy loading and explicit width/height;
+    og-image.jpg is used for social sharing.
+  - Admin and the root redirect are noindex.
 
 TESTING CHECKLIST (after running SQL)
   [ ] Open admin.html -> sign in with email+password above -> dashboard loads.
