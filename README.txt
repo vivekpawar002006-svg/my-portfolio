@@ -9,6 +9,11 @@ FILES
   supabase-setup.sql  RUN THIS ONCE in Supabase SQL Editor (see below)
   README.txt          this file
 
+LIVE URLS
+  - Vercel admin (root):   https://vivek-portfolio-kappa-ruby.vercel.app/
+  - Vercel portfolio:      https://vivek-portfolio-kappa-ruby.vercel.app/portfolio.html
+  - GitHub Pages admin:    https://vivekpawar002006-svg.github.io/my-portfolio/
+
 CURRENT STATUS
   - Project URL + anon key are already set in supabase-config.js.
   - Admin login email: vivekpawar002006@gmail.com (password apne paas rakhein;
