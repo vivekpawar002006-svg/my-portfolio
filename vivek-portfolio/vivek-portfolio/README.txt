@@ -2,17 +2,25 @@ Vivek Pawar - Portfolio Website + Admin Panel (Supabase)
 ========================================================
 
 FILES
-  index.html          root URL -> redirects straight to the admin panel
-  admin.html          admin dashboard (login with Supabase Auth)
-  portfolio.html      public portfolio (reads content from Supabase)
+  index.html          public portfolio at root URL / (reads content from Supabase)
+  admin.html          admin dashboard at /admin.html (login with Supabase Auth)
+  portfolio.html      public portfolio alias (canonical -> root URL)
   supabase-config.js  ALREADY FILLED IN with this project's URL + anon key
   supabase-setup.sql  RUN THIS ONCE in Supabase SQL Editor (see below)
   README.txt          this file
 
 LIVE URLS
-  - Vercel admin (root):   https://vivek-portfolio-kappa-ruby.vercel.app/
-  - Vercel portfolio:      https://vivek-portfolio-kappa-ruby.vercel.app/portfolio.html
-  - GitHub Pages admin:    https://vivekpawar002006-svg.github.io/my-portfolio/
+  - Vercel public (root):  https://vivek-portfolio-kappa-ruby.vercel.app/
+  - Vercel portfolio alias:https://vivek-portfolio-kappa-ruby.vercel.app/portfolio.html
+  - Vercel admin:          https://vivek-portfolio-kappa-ruby.vercel.app/admin.html
+  - GitHub Pages public:   https://vivekpawar002006-svg.github.io/my-portfolio/
+  - GitHub Pages admin:    https://vivekpawar002006-svg.github.io/my-portfolio/admin.html
+
+SEO / INDEXING
+  - Public pages (index.html and portfolio.html) are index,follow and canonical
+    to https://vivek-portfolio-kappa-ruby.vercel.app/
+  - admin.html is noindex,nofollow and disallowed in robots.txt.
+  - sitemap.xml lists only the public portfolio root URL.
 
 CURRENT STATUS
   - Project URL + anon key are already set in supabase-config.js.
@@ -50,8 +58,8 @@ HOW IT WORKS AFTER SETUP
     stored in the database (DB stays small).
   - portfolio.html loads the same tables and subscribes to realtime changes,
     so the portfolio updates without a refresh.
-  - The root URL (index.html) sends you straight to admin.html. From the
-    admin header use "View live site / Open site" to see portfolio.html.
+  - The root URL (index.html) is the public portfolio. The admin lives at
+    /admin.html. From the admin header use "View live site / Open site".
   - Settings: change Supabase password, JSON backup/restore, reset.
 
 TESTING CHECKLIST (after running SQL)

@@ -9,11 +9,12 @@ project. The public site reflects changes live via Supabase Realtime.
 
 ## Repo / links
 - GitHub: https://github.com/vivekpawar002006-svg/my-portfolio
-- Live admin (root redirects here): https://vivekpawar002006-svg.github.io/my-portfolio/
-- Live public portfolio: https://vivekpawar002006-svg.github.io/my-portfolio/portfolio.html
+- Live public portfolio (root): https://vivekpawar002006-svg.github.io/my-portfolio/
+- Live admin: https://vivekpawar002006-svg.github.io/my-portfolio/admin.html
 - GitHub Pages source: `gh-pages` branch, root path `/`
 - Vercel production (deployed via CLI from `vivek-portfolio/vivek-portfolio`):
-  https://vivek-portfolio-kappa-ruby.vercel.app/ (admin at root, portfolio at `/portfolio.html`)
+  https://vivek-portfolio-kappa-ruby.vercel.app/ (public portfolio at root,
+  admin at `/admin.html`, alias at `/portfolio.html`)
   Re-deploy after site changes:
   `VERCEL_TOKEN=<token> npx vercel@latest deploy --prod --yes --name vivek-portfolio`
   run from `vivek-portfolio/vivek-portfolio`.
@@ -23,9 +24,9 @@ All app files live in `vivek-portfolio/vivek-portfolio/`:
 
 | File | Purpose |
 |---|---|
-| `index.html` | Root entry. Immediately redirects to `admin.html`. Do NOT put the portfolio here. |
-| `admin.html` | Admin dashboard: Supabase Auth login, all editing UI, autosave, image upload, settings. |
-| `portfolio.html` | Public portfolio. Loads Supabase data and subscribes to realtime. Design must stay unchanged. |
+| `index.html` | Public portfolio at root `/`. Full copy of `portfolio.html` with canonical to root. Do NOT redirect to admin. |
+| `admin.html` | Admin dashboard at `/admin.html`: Supabase Auth login, all editing UI, autosave, image upload, settings. `noindex,nofollow`. |
+| `portfolio.html` | Public portfolio alias. Loads Supabase data and subscribes to realtime. Canonical points to root. Design must stay unchanged. |
 | `supabase-config.js` | Public config: Project URL, anon/publishable key, admin email, table names, bucket name. Safe to commit. |
 | `supabase-setup.sql` | Run once in Supabase SQL Editor: grants, RLS, storage bucket, realtime publication. |
 | `README.txt` | Human-readable setup/testing notes. |
