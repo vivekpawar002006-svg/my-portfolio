@@ -30,6 +30,15 @@ All app files live in `vivek-portfolio/vivek-portfolio/`:
 | `supabase-setup.sql` | Run once in Supabase SQL Editor: grants, RLS, storage bucket, realtime publication. |
 | `README.txt` | Human-readable setup/testing notes. |
 | `.gitignore` | Blocks `.env*` and any `*service*role*` files. |
+| `sitemap.xml`, `robots.txt` | Public SEO crawl files. Only `portfolio.html` is in the sitemap; admin/root redirect are disallowed. |
+| `vivek-pawar-profile*.webp`, `durga-pharma-project*.webp`, `og-image.jpg` | Optimized WebP photos + social share image. Keep these when editing markup. |
+| `.vercelignore` | Keeps `.env`, docs and SQL out of Vercel uploads. |
+
+SEO: public `portfolio.html` has the exact SEO title, 154-char description,
+canonical `https://vivek-portfolio-kappa-ruby.vercel.app/portfolio.html`,
+Open Graph/Twitter tags and Person JSON-LD for Vivek Pawar. `admin.html` and
+root `index.html` are `noindex`. Do not invent social URLs; only the existing
+GitHub URL is in `sameAs`. Do not re-insert inline base64 photos.
 
 Release zip: `vivek-portfolio-admin-supabase.zip` at repo root. Regenerate it
 after any change with:
