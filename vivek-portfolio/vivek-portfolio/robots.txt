@@ -1,9 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /$
-Disallow: /admin.html
-Disallow: /supabase-config.js
-Disallow: /supabase-setup.sql
-Disallow: /README.txt
-
-Sitemap: https://vivek-portfolio-kappa-ruby.vercel.app/sitemap.xml
