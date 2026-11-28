@@ -324,11 +324,20 @@ function configured(){
   if(/YOUR_PROJECT|YOUR_ANON/.test(url+key))return false;
   return key.length>40;
 }
+function clearSavedSessions(){
+  /* Purane "remember me" sessions browser se hata diye jaate hain, taaki
+     panel kholte hi baar baar password maange. */
+  try{
+    var k=[];for(var i=0;i<localStorage.length;i++)k.push(localStorage.key(i));
+    k.forEach(function(x){if(/^sb-.*-auth-token$/.test(x))localStorage.removeItem(x);});
+  }catch(e){}
+}
 function initSB(){
   if(!configured())return false;
   try{
+    clearSavedSessions();
     SB=window.supabase.createClient(CFG.url,CFG.anonKey,{
-      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+      auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}
     });
     REMOTE=true;return true;
   }catch(e){REMOTE=false;return false;}
@@ -1131,6 +1140,7 @@ function lock(){
   document.getElementById('pw').value='';
   document.getElementById('loginErr').textContent='';
   try{sessionStorage.removeItem(SKEY);}catch(e){}
+  clearSavedSessions();
   USER=null;
   if(REMOTE&&SB){try{SB.auth.signOut();}catch(e){}}
 }
@@ -1146,7 +1156,6 @@ function doLogin(){
       btn.disabled=false;btn.textContent='Sign in \u2192';
       if(r.error){loginError(r.error.message||'Email ya password galat hai.');return;}
       USER=r.data.user;
-      try{sessionStorage.setItem(SKEY,'1');}catch(err){}
       unlock();loadRemote();
     }).catch(function(e){
       btn.disabled=false;btn.textContent='Sign in \u2192';
@@ -1189,16 +1198,12 @@ window.addEventListener('beforeunload',function(){
 (function boot(){
   var hint=document.getElementById('loginHint');
   if(REMOTE){
+    /* Session intentionally NOT restored: har baar panel kholne par
+       email + password maangega. Koi bhi doosra user login ke bina
+       dashboard nahi dekh sakta. */
     document.getElementById('email').value=CFG.adminEmail||'';
-    hint.textContent='Supabase Auth se login. User Dashboard \u2192 Authentication \u2192 Users me bana hota hai.';
-    SB.auth.getSession().then(function(r){
-      var ses=r.data&&r.data.session;
-      USER=ses?ses.user:null;
-      if(USER){
-        try{sessionStorage.setItem(SKEY,'1');}catch(e){}
-        unlock();loadRemote();
-      }
-    }).catch(function(){});
+    hint.textContent='Har baar login zaroori hai \u2014 session browser me save nahi hoti.';
+    clearSavedSessions();
   }else{
     document.getElementById('emailField').classList.add('hidden');
     document.getElementById('loginSub').textContent='Apne portfolio ko edit karne ke liye password daaliye.';
