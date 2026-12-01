@@ -1152,10 +1152,20 @@ function doLogin(){
   if(REMOTE){
     var em=document.getElementById('email').value.trim();
     if(!em||!pw){loginError('Email aur password dono daalein.');return;}
+    if(!CFG.adminEmail||em.toLowerCase()!==String(CFG.adminEmail).toLowerCase()){
+      loginError('Ye panel private hai. Sirf owner account login kar sakta hai.');return;
+    }
     btn.disabled=true;btn.textContent='Signing in\u2026';
     SB.auth.signInWithPassword({email:em,password:pw}).then(function(r){
       btn.disabled=false;btn.textContent='Sign in \u2192';
       if(r.error){loginError(r.error.message||'Email ya password galat hai.');return;}
+      var ue=((r.data.user&&r.data.user.email)||'').toLowerCase();
+      if(!CFG.adminEmail||ue!==String(CFG.adminEmail).toLowerCase()){
+        try{SB.auth.signOut();}catch(err){}
+        USER=null;
+        loginError('Ye panel private hai. Sirf owner account login kar sakta hai.');
+        return;
+      }
       USER=r.data.user;
       unlock();loadRemote();
     }).catch(function(e){

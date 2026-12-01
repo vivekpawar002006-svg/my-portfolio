@@ -3,23 +3,32 @@ Vivek Pawar - Portfolio Website + Admin Panel (Supabase)
 
 FILES
   index.html          public portfolio at root URL / (reads content from Supabase)
-  admin.html          admin dashboard at /admin.html (login with Supabase Auth)
+  admin.html          PRIVATE admin panel - NOT uploaded live, run locally only
   portfolio.html      public portfolio alias (canonical -> root URL)
   supabase-config.js  ALREADY FILLED IN with this project's URL + anon key
-  supabase-setup.sql  RUN THIS ONCE in Supabase SQL Editor (see below)
+  supabase-setup.sql  base DB/storage/realtime setup
+  supabase-lock-admin.sql  RUN ONCE to allow writes only for your account
+  start-admin.sh      private localhost server for the admin panel
   README.txt          this file
 
-LIVE URLS
-  - Vercel public (root):  https://vivek-portfolio-kappa-ruby.vercel.app/
-  - Vercel portfolio alias:https://vivek-portfolio-kappa-ruby.vercel.app/portfolio.html
-  - Vercel admin:          https://vivek-portfolio-kappa-ruby.vercel.app/admin.html
-  - GitHub Pages public:   https://vivekpawar002006-svg.github.io/my-portfolio/
-  - GitHub Pages admin:    https://vivekpawar002006-svg.github.io/my-portfolio/admin.html
+PUBLIC SITE (GitHub Pages - only live location)
+  - Public portfolio:  https://vivekpawar002006-svg.github.io/my-portfolio/
+  - Portfolio alias:   https://vivekpawar002006-svg.github.io/my-portfolio/portfolio.html
+  - Admin panel:       NOT hosted. admin.html is local-only (see below).
+  - Vercel has been removed; no Vercel links or files remain.
+
+PRIVATE ADMIN PANEL (only you)
+  1. Terminal kholein aur is folder me jaayein.
+  2. ./start-admin.sh        (Windows: python -m http.server 8080 --bind 127.0.0.1)
+  3. Browser me kholein: http://127.0.0.1:8080/admin.html
+  4. Login: vivekpawar002006@gmail.com + apna Supabase password.
+  Server sirf 127.0.0.1 par chalta hai, isliye internet se koi access nahi
+  kar sakta. Band karne ke liye Ctrl+C.
 
 SEO / INDEXING
   - Public pages (index.html and portfolio.html) are index,follow and canonical
-    to https://vivek-portfolio-kappa-ruby.vercel.app/
-  - admin.html is noindex,nofollow and disallowed in robots.txt.
+    to https://vivekpawar002006-svg.github.io/my-portfolio/
+  - admin.html is noindex,nofollow; it is not deployed at all.
   - sitemap.xml lists only the public portfolio root URL.
 
 CURRENT STATUS
@@ -35,6 +44,11 @@ IMPORTANT - ONE STEP LEFT (do this before testing)
   3. This fixes the 403 "permission denied" errors, creates the public
      "portfolio" Storage bucket (currently missing), and enables realtime.
   4. Safe to re-run any time.
+  5. Then paste the ENTIRE supabase-lock-admin.sql file and Run it.
+     This is the file that makes the panel owner-only:
+       - public can READ the site data
+       - only vivekpawar002006@gmail.com can WRITE data or upload photos
+       - new sign-ups are blocked
 
   Without this SQL: login works, but SAVE / image upload / realtime will
   fail with 403 / "bucket not found".
@@ -58,17 +72,22 @@ HOW IT WORKS AFTER SETUP
     stored in the database (DB stays small).
   - portfolio.html loads the same tables and subscribes to realtime changes,
     so the portfolio updates without a refresh.
-  - The root URL (index.html) is the public portfolio. The admin lives at
-    /admin.html. From the admin header use "View live site / Open site".
+  - The root URL (index.html) is the public portfolio. The admin panel is
+    private and runs from this folder on localhost only (see PRIVATE ADMIN
+    PANEL above). Nothing about the admin is uploaded publicly.
   - Settings: change Supabase password, JSON backup/restore, reset.
 
 TESTING CHECKLIST (after running SQL)
-  [ ] Open admin.html -> sign in with email+password above -> dashboard loads.
+  [ ] ./start-admin.sh -> http://127.0.0.1:8080/admin.html opens.
+  [ ] Sign in with email+password above -> dashboard loads.
+  [ ] Sign in with any other email -> rejected, no dashboard.
   [ ] Edit hero name -> wait 1s -> reload admin -> change persists.
-  [ ] Add/remove a skill -> index.html updates without refresh.
+  [ ] Add/remove a skill -> public site updates without refresh.
   [ ] Upload a photo -> URL appears, image loads on live site.
   [ ] Settings -> change password works.
 
 SECURITY
   The anon/publishable key is safe in the browser. Access control is done by
-  the RLS policies in supabase-setup.sql. NEVER put a service_role key here.
+  the RLS policies: supabase-setup.sql opens the base schema, and
+  supabase-lock-admin.sql narrows every write to the owner account only.
+  NEVER put a service_role key here. Admin panel ko publicly host na karein.

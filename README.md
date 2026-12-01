@@ -4,23 +4,29 @@ Personal portfolio website plus a Supabase-powered admin panel.
 
 **Digital Marketer & AI Enthusiast · Kaithal, Haryana, India**
 
-## 🔗 Live Links
+## 🔗 Live Link
 
-| Page | URL |
-|---|---|
-| 🌐 Public Portfolio (root) | https://vivek-portfolio-kappa-ruby.vercel.app/ |
-| 📄 Portfolio Alias | https://vivek-portfolio-kappa-ruby.vercel.app/portfolio.html |
-| 🔐 Admin Panel | https://vivek-portfolio-kappa-ruby.vercel.app/admin.html |
-| 🌐 GitHub Pages (public) | https://vivekpawar002006-svg.github.io/my-portfolio/ |
-| 🔐 GitHub Pages (admin) | https://vivekpawar002006-svg.github.io/my-portfolio/admin.html |
+**Portfolio:** https://vivekpawar002006-svg.github.io/my-portfolio/
 
-## 🔐 Admin Panel
+> Portfolio alias: https://vivekpawar002006-svg.github.io/my-portfolio/portfolio.html
 
-Open: **https://vivek-portfolio-kappa-ruby.vercel.app/admin.html**
+## 🔐 Admin Panel (private, owner only)
 
-- Login with Supabase Auth (email + password).
-- Login is required on every visit; sessions are not persisted in the browser.
-- The admin panel is `noindex,nofollow` and disallowed in `robots.txt`.
+The admin panel is **not hosted publicly**. It runs from this folder on
+`127.0.0.1` only:
+
+```bash
+cd vivek-portfolio/vivek-portfolio
+./start-admin.sh
+```
+
+Then open **http://127.0.0.1:8080/admin.html** and log in with the owner
+Supabase account.
+
+- Only the owner email can write data. Everyone else is blocked by Supabase
+  Row Level Security (`supabase-lock-admin.sql`).
+- New sign-ups are blocked, so nobody can create an account.
+- Login is required on every visit; sessions are not persisted.
 - Credentials are never stored in this repository.
 
 ## ✨ Features
@@ -35,7 +41,7 @@ Open: **https://vivek-portfolio-kappa-ruby.vercel.app/admin.html**
 
 - HTML, CSS, JavaScript
 - Supabase (Auth, Postgres, Storage, Realtime)
-- Vercel + GitHub Pages
+- GitHub Pages (public hosting)
 
 ## 📁 Project Structure
 
@@ -43,9 +49,11 @@ Open: **https://vivek-portfolio-kappa-ruby.vercel.app/admin.html**
 vivek-portfolio/vivek-portfolio/
 ├── index.html          # Public portfolio at root URL
 ├── portfolio.html      # Public portfolio alias
-├── admin.html          # Admin panel at /admin.html
+├── admin.html          # PRIVATE admin panel (local only, never deployed)
 ├── supabase-config.js  # Supabase URL + public anon key
-├── supabase-setup.sql  # One-time Supabase setup SQL
+├── supabase-setup.sql  # Base Supabase setup SQL
+├── supabase-lock-admin.sql  # Owner-only writes + blocks new sign-ups
+├── start-admin.sh      # Localhost server for the admin panel
 ├── images/             # Optimized portfolio images
 ├── sitemap.xml
 └── robots.txt

@@ -10,14 +10,11 @@ project. The public site reflects changes live via Supabase Realtime.
 ## Repo / links
 - GitHub: https://github.com/vivekpawar002006-svg/my-portfolio
 - Live public portfolio (root): https://vivekpawar002006-svg.github.io/my-portfolio/
-- Live admin: https://vivekpawar002006-svg.github.io/my-portfolio/admin.html
 - GitHub Pages source: `gh-pages` branch, root path `/`
-- Vercel production (deployed via CLI from `vivek-portfolio/vivek-portfolio`):
-  https://vivek-portfolio-kappa-ruby.vercel.app/ (public portfolio at root,
-  admin at `/admin.html`, alias at `/portfolio.html`)
-  Re-deploy after site changes:
-  `VERCEL_TOKEN=<token> npx vercel@latest deploy --prod --yes --name vivek-portfolio`
-  run from `vivek-portfolio/vivek-portfolio`.
+- Admin panel is **private and local-only**: it is never deployed. Run
+  `./start-admin.sh` and open `http://127.0.0.1:8080/admin.html`.
+- Vercel was removed. Do not deploy the site to Vercel; no Vercel files,
+  tokens or links should exist in the repo.
 
 ## Files
 All app files live in `vivek-portfolio/vivek-portfolio/`:
@@ -25,10 +22,12 @@ All app files live in `vivek-portfolio/vivek-portfolio/`:
 | File | Purpose |
 |---|---|
 | `index.html` | Public portfolio at root `/`. Full copy of `portfolio.html` with canonical to root. Do NOT redirect to admin. |
-| `admin.html` | Admin dashboard at `/admin.html`: Supabase Auth login, all editing UI, autosave, image upload, settings. `noindex,nofollow`. |
+| `admin.html` | **PRIVATE** admin dashboard: Supabase Auth login, all editing UI, autosave, image upload, settings. `noindex,nofollow`. Never deploy this file. |
 | `portfolio.html` | Public portfolio alias. Loads Supabase data and subscribes to realtime. Canonical points to root. Design must stay unchanged. |
 | `supabase-config.js` | Public config: Project URL, anon/publishable key, admin email, table names, bucket name. Safe to commit. |
-| `supabase-setup.sql` | Run once in Supabase SQL Editor: grants, RLS, storage bucket, realtime publication. |
+| `supabase-setup.sql` | Base schema setup: grants, RLS, storage bucket, realtime publication. |
+| `supabase-lock-admin.sql` | Run once after the setup: public read, owner-only write on all tables + Storage, and blocks new sign-ups. |
+| `start-admin.sh` | Serves the folder on `127.0.0.1` so the admin panel can be used locally. |
 | `README.txt` | Human-readable setup/testing notes. |
 | `.gitignore` | Blocks `.env*` and any `*service*role*` files. |
 
@@ -92,9 +91,11 @@ literal entity strings.
 ## Local development
 ```bash
 cd /workspaces/my-portfolio/vivek-portfolio/vivek-portfolio
-python3 -m http.server 8000 --bind 0.0.0.0
+./start-admin.sh
 ```
-Then open `http://localhost:8000/` (admin) or `/portfolio.html` (public site).
+Then open `http://127.0.0.1:8080/admin.html` (private admin) or
+`http://127.0.0.1:8080/` (public site). Never bind the server to `0.0.0.0`
+when the admin panel is served.
 
 ## Testing checklist
 1. Syntax: extract every inline `<script>` and run `node --check` on each.
@@ -109,13 +110,21 @@ Then open `http://localhost:8000/` (admin) or `/portfolio.html` (public site).
 4. Always clean up temporary test rows/objects and restore `site_content`.
 
 ## Deploy / push
-- `main` is the source of truth. `gh-pages` branch holds the same site files at root.
-- After any change: commit to `main`, push, then copy the folder contents to a
+- `main` is the source of truth. `gh-pages` branch holds the public files only.
+- After any change: commit to `main`, push, then copy the public files to a
   `gh-pages` worktree, commit and push. Regenerate the zip and commit it too.
-- GitHub Pages builds automatically from `gh-pages`. Verify with curl that
-  `admin.html`, `portfolio.html` and `supabase-config.js` return 200 and contain the change.
+- `gh-pages` must contain only: `index.html`, `portfolio.html`, `images/`,
+  `supabase-config.js`, `robots.txt`, `sitemap.xml`, `README.txt`.
+  Never copy `admin.html`, `supabase-setup.sql`, `supabase-lock-admin.sql`
+  or `start-admin.sh` there.
+- GitHub Pages builds automatically from `gh-pages`. Verify with curl that the
+  public root and `portfolio.html` return 200, and that `/admin.html` returns 404.
 
 ## Security
 - The anon/publishable key is fine in the browser; RLS policies are the real guard.
+- `supabase-lock-admin.sql` is required: without it any authenticated user
+  (public sign-up is enabled by default) could write to the tables and bucket.
+  With it, only the owner email can write and new sign-ups are blocked.
+- `admin.html` also refuses to unlock for any email other than `adminEmail`.
 - No service-role key, no password, no tokens in any committed file.
 - README intentionally does not contain the admin password.
