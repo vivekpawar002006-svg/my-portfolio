@@ -59,14 +59,19 @@ vivek-portfolio/vivek-portfolio/
 └── robots.txt
 ```
 
-## 🚀 Local Preview
+## 🚀 Local Preview (admin is private)
 
 ```bash
 cd vivek-portfolio/vivek-portfolio
-python3 -m http.server 8000
+./start-admin.sh
 ```
 
-Open `http://localhost:8000/` for the public site or `http://localhost:8000/admin.html` for the admin panel.
+Open `http://127.0.0.1:8080/admin.html` for the private admin panel, or
+`http://127.0.0.1:8080/` for the public site. The server binds only to
+`127.0.0.1`, so nobody else on the network can open it.
+
+Or simply extract `vivek-portfolio-admin-supabase.zip` and double-click
+`admin.html` — it works without a terminal too.
 
 ## 📦 Release
 
