@@ -4,30 +4,39 @@ Personal portfolio website plus a Supabase-powered admin panel.
 
 **Digital Marketer & AI Enthusiast · Kaithal, Haryana, India**
 
-## 🔗 Live Link
+## 🔗 Live Links
 
 **Portfolio:** https://vivekpawar002006-svg.github.io/my-portfolio/
 
+**Admin panel:** https://vivekpawar002006-svg.github.io/my-portfolio/admin.html
+
 > Portfolio alias: https://vivekpawar002006-svg.github.io/my-portfolio/portfolio.html
 
-## 🔐 Admin Panel (private, owner only)
+## 🔐 Admin Panel (owner only)
 
-The admin panel is **not hosted publicly**. It runs from this folder on
-`127.0.0.1` only:
+Open: **https://vivekpawar002006-svg.github.io/my-portfolio/admin.html**
+
+Log in with the owner email `vivekpawar002006@gmail.com` and the Supabase
+password. No localhost needed.
+
+- Only the owner email can log in — the panel refuses any other email.
+- Only the owner email can write data; everyone else is blocked by Supabase
+  Row Level Security (`supabase-lock-admin.sql`).
+- New sign-ups are blocked, so nobody can create an account.
+- The page is `noindex,nofollow` and disallowed in `robots.txt`.
+- Login is required on every visit; sessions are not persisted.
+- Credentials are never stored in this repository.
+
+### Optional: run it locally
 
 ```bash
 cd vivek-portfolio/vivek-portfolio
 ./start-admin.sh
 ```
 
-Then open **http://127.0.0.1:8080/admin.html** and log in with the owner
-Supabase account.
+Then open **http://127.0.0.1:8080/admin.html**. Or extract
+`vivek-portfolio-admin-supabase.zip` and double-click `admin.html`.
 
-- Only the owner email can write data. Everyone else is blocked by Supabase
-  Row Level Security (`supabase-lock-admin.sql`).
-- New sign-ups are blocked, so nobody can create an account.
-- Login is required on every visit; sessions are not persisted.
-- Credentials are never stored in this repository.
 
 ## ✨ Features
 
