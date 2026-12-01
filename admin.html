@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://vivek-portfolio-kappa-ruby.vercel.app/admin.html">
+<title>Admin Panel · Vivek Pawar Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<style>
+:root{
+  --bg:#F1F5FF;--panel:#FFFFFF;--ink:#10286B;--muted:#5A6B99;--line:#E3EAFC;
+  --accent:#2F5BD0;--accent2:#7FA2FF;--accent-ink:#fff;--ok:#12A150;--warn:#E0891A;--bad:#E23B3B;
+  --side:#0E1F52;--side2:#163072;--side-ink:#D9E4FF;
+  --shadow:0 10px 30px rgba(16,40,107,.10);
+  --r:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Poppins',system-ui,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.hidden{display:none!important}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--accent)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#C9D6F5;border-radius:20px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- LOGIN ---------- */
+.login-wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:radial-gradient(1100px 600px at 20% -10%,#DCE7FF 0%,transparent 60%),radial-gradient(900px 600px at 110% 110%,#E7DBFF 0%,transparent 55%),var(--bg)}
+.login-card{width:100%;max-width:410px;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:34px 30px 28px;box-shadow:0 26px 60px rgba(16,40,107,.18)}
+.login-logo{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.mono{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:grid;place-items:center;font-weight:800;letter-spacing:1px}
+.login-logo b{font-size:18px;display:block;line-height:1.2}
+.login-logo small{font-size:12px;color:var(--muted)}
+.login-card h1{font-size:23px;margin:0 0 6px}
+.login-card>p.sub{margin:0 0 22px;color:var(--muted);font-size:14px}
+label.fl{display:block;font-size:12px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin:0 0 7px}
+.inp{width:100%;background:#F7F9FF;border:2px solid var(--line);border-radius:13px;padding:12px 14px;font-size:15px;outline:none;transition:border-color .15s,box-shadow .15s}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(47,91,208,.13)}
+textarea.inp{resize:vertical;min-height:104px;line-height:1.6}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:40px;padding:12px 24px;font-weight:600;cursor:pointer;transition:transform .18s,box-shadow .18s,opacity .18s;text-decoration:none;font-size:14.5px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(47,91,208,.32)}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.btn.soft{background:#E7EEFF;color:var(--accent)}
+.btn.danger{background:#FDE7E7;color:var(--bad)}
+.btn.block{width:100%}
+.btn.sm{padding:8px 15px;font-size:13px}
+.hint{margin-top:16px;font-size:12.5px;color:var(--muted);background:#F4F7FF;border:1px dashed #C9D6F5;border-radius:12px;padding:10px 12px}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px;font-weight:500}
+.pwwrap{position:relative}
+.pwwrap button{position:absolute;right:6px;top:6px;height:34px;border:0;background:transparent;color:var(--muted);font-size:12.5px;cursor:pointer;padding:0 10px;border-radius:9px}
+.pwwrap button:hover{background:#E7EEFF;color:var(--accent)}
+
+/* ---------- APP SHELL ---------- */
+.app{display:flex;min-height:100vh}
+.side{width:258px;flex:none;background:linear-gradient(180deg,var(--side),#0A1740);color:var(--side-ink);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:20px 14px 16px}
+.brand{display:flex;align-items:center;gap:11px;padding:6px 8px 18px;border-bottom:1px solid rgba(255,255,255,.10);margin-bottom:14px}
+.brand .mono{width:42px;height:42px;border-radius:13px;font-size:15px}
+.brand b{display:block;font-size:15.5px;color:#fff;line-height:1.25}
+.brand small{font-size:11px;color:#95AEE8;letter-spacing:.5px}
+.nav{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1}
+.nav li{margin-bottom:3px}
+.nav a{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:12px;color:#B9CBF5;text-decoration:none;font-size:14.3px;font-weight:500;transition:background .16s,color .16s}
+.nav a svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav a.on{background:linear-gradient(90deg,var(--accent),#4E76E8);color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.28)}
+.nav .sep{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:#6E86C4;padding:14px 13px 6px}
+.side-foot{border-top:1px solid rgba(255,255,255,.10);padding-top:12px;display:grid;gap:8px}
+.side-foot .btn{width:100%;font-size:13.5px;padding:10px 14px}
+.side-foot .btn.soft{background:rgba(255,255,255,.12);color:#fff}
+.side-foot .btn.soft:hover{background:rgba(255,255,255,.2);box-shadow:none}
+.side-foot .btn.ghost{border-color:rgba(255,255,255,.35);color:#D9E4FF}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(241,245,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:16px 26px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.topbar h2{margin:0;font-size:20px}
+.topbar .sub{font-size:13px;color:var(--muted);margin:2px 0 0}
+.topbar .spacer{flex:1}
+.burger{display:none;background:var(--panel);border:1px solid var(--line);border-radius:11px;width:40px;height:40px;cursor:pointer;font-size:17px}
+.content{padding:26px;max-width:1180px;width:100%;margin:0 auto}
+
+/* ---------- CARDS / GRID ---------- */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);display:flex;gap:14px;align-items:center}
+.stat .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;background:#E7EEFF;color:var(--accent)}
+.stat .ic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stat b{display:block;font-size:27px;line-height:1.1}
+.stat span{font-size:12.5px;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);margin-bottom:20px}
+.panel>h3{margin:0 0 4px;font-size:16.5px}
+.panel>p.note{margin:0 0 18px;color:var(--muted);font-size:13.5px}
+.two{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:900px){.two{grid-template-columns:1fr 1fr}}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.quick a,.quick button{display:flex;align-items:center;gap:10px;background:#F7F9FF;border:1px solid var(--line);border-radius:14px;padding:13px 15px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;cursor:pointer;transition:.16s;text-align:left}
+.quick a:hover,.quick button:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.bar{height:9px;border-radius:9px;background:#E7EEFF;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.tagline{font-size:13px;color:var(--muted)}
+
+/* ---------- FORMS ---------- */
+.field{margin-bottom:17px}
+.field .lab{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.field .lab em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:500;color:#93A3CC}
+.grid2{display:grid;grid-template-columns:1fr;gap:0 16px}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+.fieldcheck{display:flex;gap:10px;align-items:flex-start;background:#F7F9FF;border:1px solid var(--line);border-radius:13px;padding:12px 14px}
+.fieldcheck input{margin-top:4px;accent-color:var(--accent);width:16px;height:16px}
+.fieldcheck small{display:block;color:var(--muted);font-size:12.5px}
+
+/* repeatable list */
+.rows{display:grid;gap:12px}
+.rowcard{position:relative;background:#F7F9FF;border:1px solid var(--line);border-radius:16px;padding:15px 46px 15px 15px}
+.rowcard .rowdel{position:absolute;top:11px;right:11px;width:28px;height:28px;border-radius:9px;border:1px solid #F3C9C9;background:#FDECEC;color:var(--bad);cursor:pointer;font-size:14px;line-height:1}
+.rowcard .rowdel:hover{background:var(--bad);color:#fff;border-color:var(--bad)}
+.rowhead{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.rowhead i{width:7px;height:7px;border-radius:50%;background:var(--accent);display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips .k{background:#E7EEFF;color:var(--accent);border-radius:30px;padding:6px 14px;font-size:13px;font-weight:600}
+.addbtn{margin-top:12px;width:100%;background:transparent;border:2px dashed #BFCDF3;color:var(--accent);border-radius:14px;padding:11px;font-weight:600;cursor:pointer;transition:.16s;font-size:14px}
+.addbtn:hover{background:#EDF2FF;border-color:var(--accent)}
+
+/* image control */
+.imgctl{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.imgprev{width:104px;height:104px;border-radius:20px;object-fit:cover;border:3px solid var(--accent);background:#E7EEFF;display:grid;place-items:center;color:var(--accent);font-size:12px;font-weight:600;text-align:center;flex:none;overflow:hidden}
+.imgprev img{width:100%;height:100%;object-fit:cover}
+.imgbtns{display:flex;gap:9px;flex-wrap:wrap}
+.imgnote{font-size:12.3px;color:var(--muted);margin-top:8px;max-width:520px}
+
+/* toasts */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,140%);background:#0E1F52;color:#fff;padding:13px 22px;border-radius:40px;font-size:14px;font-weight:500;box-shadow:0 16px 40px rgba(0,0,0,.3);z-index:200;transition:transform .35s cubic-bezier(.2,1.1,.4,1);max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.toast.bad{background:#B3261E}
+.toast.ok{background:#0E7C46}
+
+.badge{display:inline-flex;align-items:center;gap:6px;background:#E7EEFF;color:var(--accent);border-radius:30px;padding:5px 12px;font-size:12.5px;font-weight:600}
+.badge.ok{background:#E1F7EC;color:var(--ok)}
+.hr{height:1px;background:var(--line);margin:20px 0}
+.setrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.mono-note{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:#F7F9FF;border:1px solid var(--line);border-radius:11px;padding:11px 13px;color:var(--muted);word-break:break-all}
+
+@media(max-width:900px){
+  .side{position:fixed;z-index:60;left:0;top:0;transform:translateX(-100%);transition:transform .28s ease;box-shadow:0 0 60px rgba(0,0,0,.4)}
+  .side.open{transform:none}
+  .burger{display:block}
+  .content{padding:18px 14px 40px}
+  .topbar{padding:13px 14px}
+  .scrim{position:fixed;inset:0;background:rgba(6,15,45,.5);z-index:50}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div class="login-wrap" id="loginWrap">
+  <form class="login-card" id="loginForm" autocomplete="off">
+    <div class="login-logo">
+      <span class="mono">VP</span>
+      <span><b>Vivek Pawar</b><small>Portfolio · Admin Panel</small></span>
+    </div>
+    <h1>Welcome back</h1>
+    <p class="sub" id="loginSub">Apne portfolio ko edit karne ke liye login karein.</p>
+    <div class="field" id="emailField" style="margin-bottom:14px">
+      <label class="fl" for="email">Email</label>
+      <input class="inp" id="email" type="email" placeholder="you@example.com" autocomplete="username">
+    </div>
+    <label class="fl" for="pw">Password</label>
+    <div class="pwwrap">
+      <input class="inp" id="pw" type="password" placeholder="Enter password" style="padding-right:64px" autocomplete="current-password">
+      <button type="button" id="pwToggle">Show</button>
+    </div>
+    <p class="err" id="loginErr"></p>
+    <button class="btn block" id="loginBtn" type="submit">Sign in →</button>
+    <div class="hint" id="loginHint">Supabase Auth se login. User Dashboard → Authentication → Users me bana hota hai.</div>
+  </form>
+</div>
+
+<!-- ============ APP ============ -->
+<div class="app hidden" id="app">
+  <aside class="side" id="side">
+    <div class="brand">
+      <span class="mono">VP</span>
+      <span><b id="brandName">Vivek Pawar</b><small>ADMIN DASHBOARD</small></span>
+    </div>
+    <ul class="nav" id="nav"></ul>
+    <div class="side-foot">
+      <a class="btn soft" href="portfolio.html" target="_blank" rel="noopener">View live site ↗</a>
+      <button class="btn ghost" id="logoutBtn" type="button">Log out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="burger" id="burger" type="button" aria-label="Menu">☰</button>
+      <div>
+        <h2 id="pageTitle">Dashboard</h2>
+        <p class="sub" id="pageSub">Portfolio ka overview</p>
+      </div>
+      <div class="spacer"></div>
+      <span class="badge ok" id="saveState">● All changes saved</span>
+      <button class="btn soft" id="saveBtn" type="button">Save now</button>
+      <a class="btn" href="portfolio.html" target="_blank" rel="noopener">Open site ↗</a>
+    </header>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept="application/json,.json" class="hidden">
+
+<script>
+(function(){
+"use strict";
+
+/* =========================================================
+   STORAGE
+   ========================================================= */
+var KEY='vp_portfolio_v1', PKEY='vp_admin_pass_v1', SKEY='vp_admin_session_v1';
+var DEFAULT_PASS='admin123';
+
+var ICON={
+  dash:'<path d="M3 3h7v7H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 14h7v7H3z"/>',
+  hero:'<path d="M3 5h18v14H3z"/><path d="M3 15l5-5 4 4 3-3 6 6"/>',
+  about:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  skills:'<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.2l5.9-.8z"/>',
+  tools:'<path d="M14.7 6.3a4 4 0 01-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 015.4-5.4l-2.6 2.6-1.8-1.8z"/>',
+  projects:'<rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/>',
+  edu:'<path d="M2 8l10-4 10 4-10 4z"/><path d="M6 10.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5"/>',
+  services:'<path d="M12 3l7 4v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7z"/>',
+  contact:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  footer:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15h18"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-2.7 1.1V21a2 2 0 11-4 0v-.2A1.6 1.6 0 006.6 19l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.6 1.6 0 003 13.6H3a2 2 0 010-4h.1A1.6 1.6 0 004.9 7l-.1-.1a2 2 0 112.8-2.8l.1.1A1.6 1.6 0 0010.4 3V3a2 2 0 014 0v.1A1.6 1.6 0 0017 4.9l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 001.1 2.7H21a2 2 0 010 4h-.1a1.6 1.6 0 00-1.5 1.4z"/>'
+};
+
+var DEFAULTS={
+  hero:{
+    eyebrow:'Portfolio 2026',
+    greeting:'Hello, I\u2019m',
+    name:'Vivek Pawar',
+    introRole:'Digital Marketer \u00B7 Creator',
+    rolePrefix:'I\u2019m a ',
+    typed:['Digital Marketer','Website Builder','Video Editor','Game Maker'],
+    lead:'B.A. first-year student learning Digital Marketing with AI at Zedking Institute, Kaithal. I build websites and games, and create videos and reels.',
+    cta:[{label:'See my work',href:'#projects',style:'solid'},{label:'Contact me',href:'#contact',style:'ghost'}],
+    pills:['Digital Marketing with AI','Website & Game Maker','Video Editor'],
+    photo:''
+  },
+  about:{
+    eyebrow:'Who I am',
+    title:'About Me',
+    text:'Hi, I\u2019m Vivek Pawar, a B.A. first-year student and a Digital Marketing with AI learner at Zedking Institute, Kaithal. I enjoy turning ideas into practical projects: I have built a business website, published a puzzle game, and I create videos and reels.',
+    facts:[{label:'Education',value:'B.A. \u2013 First Year'},{label:'Learning',value:'Digital Marketing with AI'},{label:'Institute',value:'Zedking Institute, Kaithal'},{label:'Focus',value:'Websites, Games, Video & Reels'}],
+    stats:[{value:'3',label:'Projects'},{value:'6',label:'Skills'},{value:'9',label:'Tools'}],
+    cta:[{label:'View my projects',href:'#projects',style:'solid'},{label:'Contact me',href:'#contact',style:'ghost'}],
+    photo:''
+  },
+  skills:['Digital Marketing','AI Tools','Website Building','Game Making','Video Editing','Reels Creation'],
+  tools:[
+    {name:'ChatGPT',short:'GPT',color:'#10806A'},
+    {name:'Gemini',short:'Gm',color:'#3D4FD6'},
+    {name:'Google AI Studio',short:'AI',color:'#1A6FDB'},
+    {name:'Canva',short:'Ca',color:'#7D2AE8'},
+    {name:'CapCut',short:'CC',color:'#111114'},
+    {name:'Claude',short:'C',color:'#C4552D'},
+    {name:'Groq',short:'G',color:'#D6361F'},
+    {name:'OpenCode',short:'O',color:'#1B1B1F'},
+    {name:'Replit',short:'R',color:'#C2500A'}
+  ],
+  projects:[
+    {tag:'Website',title:'Durga Pharma and Surgical Equipment',desc:'A professional multipage website for a pharma business in Jind, built with React and Node.js and hosted on Vercel.',link:'https://durga-pharma.vercel.app/',linkLabel:'Visit website \u2192',image:''},
+    {tag:'Game',title:'Arrows Puzzle',desc:'A puzzle game that I built and published online.',link:'https://arrow-maze-escape.ai.studio/',linkLabel:'Play the game \u2192',image:''},
+    {tag:'Digital Marketing',title:'Marketing Plan Report',desc:'A digital marketing plan and competitor analysis for the Durga Pharma website.',link:'',linkLabel:'',image:''}
+  ],
+  education:[
+    {tag:'Currently studying',title:'B.A. \u2013 First Year',desc:'Building a strong base in studies while working on creative and digital projects.'},
+    {tag:'Currently learning',title:'Digital Marketing with AI',desc:'Zedking Institute, Kaithal. Websites, marketing plans, AI tools and content creation.'}
+  ],
+  services:[
+    {title:'Website Design',desc:'Multipage websites for small businesses.'},
+    {title:'Video Editing',desc:'Clean and engaging video edits.'},
+    {title:'Reels Creation',desc:'Short reels for social media.'},
+    {title:'Digital Marketing',desc:'Online presence and marketing plans.'}
+  ],
+  contact:{
+    title:'Let\u2019s Work Together!',
+    lead:'Have a project, an idea or a question? Send me a message and I\u2019ll get back to you.',
+    email:'',
+    items:[
+      {label:'GitHub',value:'vivekpawar002006-svg',href:'https://github.com/vivekpawar002006-svg',icon:'code'},
+      {label:'Email',value:'[add your email]',href:'',icon:'mail'},
+      {label:'Phone',value:'[add your number]',href:'',icon:'phone'},
+      {label:'Instagram',value:'[add your handle]',href:'',icon:'insta'},
+      {label:'Institute',value:'Zedking Institute, Kaithal',href:'',icon:'pin'}
+    ]
+  },
+  footer:{
+    text:'Thank you for visiting',
+    linkLabel:'GitHub',
+    github:'https://github.com/vivekpawar002006-svg'
+  }
+};
+
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function merge(base,over){
+  if(over===undefined||over===null)return base;
+  if(typeof base!=='object'||base===null||Array.isArray(base))return over;
+  if(Array.isArray(over))return over;
+  var out={},k;
+  for(k in base)if(Object.prototype.hasOwnProperty.call(base,k))out[k]=base[k];
+  for(k in over)if(Object.prototype.hasOwnProperty.call(over,k)){
+    out[k]=(k in base)?merge(base[k],over[k]):over[k];
+  }
+  return out;
+}
+/* ===== Supabase client (falls back to localStorage when not configured) ===== */
+var SB=null, REMOTE=false, USER=null;
+var CFG=window.SUPA_CONFIG||{};
+function configured(){
+  var url=String(CFG.url||''),key=String(CFG.anonKey||'');
+  if(!window.supabase||!/^https:\/\//.test(url))return false;
+  if(/YOUR_PROJECT|YOUR_ANON/.test(url+key))return false;
+  return key.length>40;
+}
+function clearSavedSessions(){
+  /* Purane "remember me" sessions browser se hata diye jaate hain, taaki
+     panel kholte hi baar baar password maange. */
+  try{
+    var k=[];for(var i=0;i<localStorage.length;i++)k.push(localStorage.key(i));
+    k.forEach(function(x){if(/^sb-.*-auth-token$/.test(x))localStorage.removeItem(x);});
+  }catch(e){}
+}
+function initSB(){
+  if(!configured())return false;
+  try{
+    clearSavedSessions();
+    SB=window.supabase.createClient(CFG.url,CFG.anonKey,{
+      auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}
+    });
+    REMOTE=true;return true;
+  }catch(e){REMOTE=false;return false;}
+}
+initSB();
+function table(){return SB.from((CFG.tables&&CFG.tables.content)||CFG.table||'portfolio_content');}
+function extTables(){return CFG.useExistingSchema!==false && !!(CFG.tables&&CFG.tables.content);}
+function rowId(){return CFG.rowId||'main';}
+function bucket(){return CFG.bucket||'portfolio';}
+function chk(r){if(r&&r.error)throw r.error;return true;}
+function palette(){return ['#10806A','#3D4FD6','#1A6FDB','#7D2AE8','#111114','#C4552D','#D6361F','#1B1B1F','#C2500A'];}
+function initials(s){return String(s||'').split(/\s+/).filter(Boolean).map(function(w){return w.charAt(0);}).join('').slice(0,2).toUpperCase()||'AI';}
+var SNAP={site:null,projects:[],skills:[],education:[],tools:[]};
+
+function read(){ try{var r=localStorage.getItem(KEY);return r?JSON.parse(r):null;}catch(e){return null;} }
+function write(d){
+  try{localStorage.setItem(KEY,JSON.stringify(d));return true;}
+  catch(e){toast('Storage full! Koi badi image delete karein ya export karke import karein.','bad');return false;}
+}
+function sizeOf(){try{return (localStorage.getItem(KEY)||'').length;}catch(e){return 0;}}
+
+function hash(s){var h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 'h'+h.toString(36);}
+function getPass(){
+  try{var p=localStorage.getItem(PKEY);if(!p){p=hash(DEFAULT_PASS);localStorage.setItem(PKEY,p);}return p;}catch(e){return hash(DEFAULT_PASS);}
+}
+function setPass(p){try{localStorage.setItem(PKEY,hash(p));return true;}catch(e){return false;}}
+
+var D=merge(clone(DEFAULTS),read()||{});
+var dirty=false, tmr=null;
+
+function localCache(d){try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
+
+/* ---- adapter for the project's existing tables ---- */
+function fromTables(rs){
+  var site=(rs[0].data&&rs[0].data[0])||null;
+  return {
+    site:site,
+    projects:(rs[1].data||[]).map(function(r){
+      return {id:r.id,tag:'',title:r.name||'',desc:r.description||'',link:r.link||'',linkLabel:'',image:r.image_url||''};
+    }),
+    skills:(rs[2].data||[]).map(function(r){return {id:r.id,name:r.name};}),
+    education:(rs[3].data||[]).map(function(r){
+      return {id:r.id,tag:'Education',title:r.degree||'',desc:r.institution||''};
+    }),
+    tools:(rs[4].data||[]).map(function(r,i){
+      return {id:r.id,name:r.name||'',short:initials(r.name),color:palette()[i%9],image:r.logo_url||''};
+    })
+  };
+}
+function fetchTables(){
+  if(!extTables())return Promise.resolve(null);
+  var t=CFG.tables;
+  return Promise.all([
+    SB.from(t.content).select('*').limit(5),
+    SB.from(t.projects).select('*').order('sort_order',{ascending:true}),
+    SB.from(t.skills).select('*').order('sort_order',{ascending:true}),
+    SB.from(t.education).select('*').order('sort_order',{ascending:true}),
+    SB.from(t.tools).select('*').order('sort_order',{ascending:true})
+  ]).then(function(rs){rs.forEach(chk);return fromTables(rs);});
+}
+function dFromSnap(s,d){
+  if(s.site){
+    var hh=s.site.hero||{},aa=s.site.about||{},cc=s.site.contact||{};
+    if(hh._admin&&typeof hh._admin==='object')d=merge(d,hh._admin);
+    if(hh.name)d.hero.name=hh.name;
+    if(Array.isArray(hh.roles)&&hh.roles.length)d.hero.typed=hh.roles.slice();
+    if(aa.description)d.about.text=aa.description;
+    if(cc.email)d.contact.email=cc.email;
+  }
+  var extraProjects=d.projects||[];
+  d.projects=(s.projects||[]).map(function(p){
+    var out={tag:p.tag||'',title:p.title||'',desc:p.desc||'',link:p.link||'',linkLabel:p.linkLabel||'',image:p.image||''};
+    for(var i=0;i<extraProjects.length;i++)if(extraProjects[i].title===p.title){
+      out.tag=extraProjects[i].tag||'';out.linkLabel=extraProjects[i].linkLabel||'';
+    }
+    return out;
+  });
+  d.skills=(s.skills||[]).map(function(x){return x.name;});
+  d.education=(s.education||[]).map(function(x){return {tag:x.tag||'',title:x.title||'',desc:x.desc||''};});
+  d.tools=(s.tools||[]).map(function(x){return {name:x.name||'',short:x.short||'',color:x.color||'',image:x.image||''};});
+  return d;
+}
+function syncRows(name,oldRows,items,keyFn,rowFn){
+  var q=SB.from(name),jobs=[],i,j,found;
+  for(i=0;i<oldRows.length;i++){
+    found=false;
+    for(j=0;j<items.length;j++){if(keyFn(items[j])===keyFn(oldRows[i])){found=true;break;}}
+    if(!found)jobs.push(q.delete().eq('id',oldRows[i].id).then(chk));
+  }
+  items.forEach(function(it,idx){
+    var row=rowFn(it,idx),old=null;
+    delete row.id;delete row.created_at;delete row.updated_at;
+    for(i=0;i<oldRows.length;i++){if(keyFn(oldRows[i])===keyFn(it)){old=oldRows[i];break;}}
+    if(old)jobs.push(q.update(row).eq('id',old.id).then(chk));
+    else jobs.push(q.insert(row).then(chk));
+  });
+  return Promise.all(jobs);
+}
+function remoteSave(snapshot){
+  if(!extTables()){
+    return table().upsert({id:rowId(),data:snapshot,updated_at:new Date().toISOString()},{onConflict:'id'}).then(chk);
+  }
+  var site=SNAP.site||{},t=CFG.tables,k;
+  var hero={},about={},contact={};
+  if(site.hero)for(k in site.hero)if(Object.prototype.hasOwnProperty.call(site.hero,k))hero[k]=site.hero[k];
+  if(site.about)for(k in site.about)if(Object.prototype.hasOwnProperty.call(site.about,k))about[k]=site.about[k];
+  if(site.contact)for(k in site.contact)if(Object.prototype.hasOwnProperty.call(site.contact,k))contact[k]=site.contact[k];
+  hero.name=snapshot.hero.name;
+  hero.roles=(snapshot.hero.typed||[]).slice();
+  hero._admin=snapshot;
+  about.description=snapshot.about.text;
+  contact.email=snapshot.contact.email||null;
+  var payload={hero:hero,about:about,contact:contact,updated_at:new Date().toISOString()};
+  if(site.id)payload.id=site.id;
+  return Promise.all([
+    table().upsert(payload,{onConflict:'id'}).then(chk),
+    syncRows(t.projects,SNAP.projects,snapshot.projects,function(x){return x.name||x.title;},function(x,i){
+      return {name:x.title||'',description:x.desc||'',link:x.link||null,image_url:x.image||null,sort_order:i+1};}),
+    syncRows(t.skills,SNAP.skills,snapshot.skills,function(x){return typeof x==='string'?x:x.name;},function(x,i){return {name:x,sort_order:i+1};}),
+    syncRows(t.education,SNAP.education,snapshot.education,function(x){return x.degree||x.title;},function(x,i){
+      return {degree:x.title||'',institution:x.desc||'',sort_order:i+1};}),
+    syncRows(t.tools,SNAP.tools,snapshot.tools,function(x){return x.name;},function(x,i){
+      return {name:x.name||'',logo_url:x.image||null,sort_order:i+1};})
+  ]).then(function(){return fetchTables();}).then(function(s){if(s)SNAP=s;return true;});
+}
+function remoteLoad(){
+  if(!extTables()){
+    return table().select('data').eq('id',rowId()).maybeSingle()
+      .then(function(r){chk(r);return (r.data&&r.data.data)?r.data.data:null;});
+  }
+  return fetchTables().then(function(s){SNAP=s||SNAP;return s?dFromSnap(s,clone(DEFAULTS)):null;});
+}
+function persist(){
+  var snapshot=clone(D),p;
+  if(REMOTE&&USER){
+    p=remoteSave(snapshot).then(function(ok){localCache(snapshot);return ok;});
+  }else{
+    p=Promise.resolve(write(snapshot));
+  }
+  return p.then(function(ok){
+    if(ok){dirty=false;setSaveState(true);}else{setSaveState(false);}
+    return !!ok;
+  }).catch(function(e){
+    setSaveState(false);
+    toast('Save failed: '+((e&&e.message)||e),'bad');
+    return false;
+  });
+}
+function scheduleSave(){
+  dirty=true;setSaveState(false);
+  clearTimeout(tmr);
+  tmr=setTimeout(persist,550);
+}
+function saveNow(){
+  persist().then(function(ok){if(ok)toast('Saved! Site par turant apply ho jayega.','ok');});
+}
+function loadRemote(){
+  if(!REMOTE||!USER)return Promise.resolve(false);
+  return remoteLoad().then(function(data){
+    if(data&&typeof data==='object'){
+      D=merge(clone(DEFAULTS),data);
+      localCache(D);
+      render();
+    }
+    setSaveState(true);
+    return true;
+  }).catch(function(e){
+    toast('Supabase se data load nahi hua: '+((e&&e.message)||e),'bad');
+    return false;
+  });
+}
+function setSaveState(ok){
+  var b=document.getElementById('saveState');if(!b)return;
+  if(ok){b.className='badge ok';b.textContent=REMOTE?'\u2601 Saved to Supabase':'\u25cf All changes saved';}
+  else{b.className='badge';b.textContent='\u25cf Saving\u2026';}
+}
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+function $(s,r){return (r||document).querySelector(s);}
+function h(html){var t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild;}
+function esc(s){
+  var A=String.fromCharCode(38);
+  return String(s==null?'':s).split(A).join(A+'#38;')
+    .split('<').join(A+'lt;')
+    .split('>').join(A+'gt;')
+    .split(String.fromCharCode(34)).join(A+'quot;')
+    .split(String.fromCharCode(39)).join(A+'#39;');
+}
+
+function get(path){
+  var p=path.split('.'),o=D,i;
+  for(i=0;i<p.length;i++){ if(o==null)return undefined; o=o[+p[i]==p[i]?+p[i]:p[i]]; }
+  return o;
+}
+function set(path,val){
+  var p=path.split('.'),o=D,i;
+  for(i=0;i<p.length-1;i++){o=o[+p[i]==p[i]?+p[i]:p[i]];}
+  o[p[p.length-1]]=val;
+  scheduleSave();
+}
+
+var toastT=null;
+function toast(msg,type){
+  var t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast show'+(type?' '+type:'');
+  clearTimeout(toastT);
+  toastT=setTimeout(function(){t.className='toast';},2600);
+}
+
+/* image compress: resize + jpeg */
+function compressImage(file,maxSize,quality){
+  return new Promise(function(res,rej){
+    if(!file||!/^image\//.test(file.type||''))return rej(new Error('Sirf image file chalegi.'));
+    var rd=new FileReader();
+    rd.onerror=function(){rej(new Error('File read nahi hui.'));};
+    rd.onload=function(){
+      var img=new Image();
+      img.onerror=function(){rej(new Error('Image open nahi hui.'));};
+      img.onload=function(){
+        var w=img.naturalWidth||img.width,hh=img.naturalHeight||img.height;
+        var s=Math.min(1,maxSize/Math.max(w,hh));
+        w=Math.max(1,Math.round(w*s)); hh=Math.max(1,Math.round(hh*s));
+        var c=document.createElement('canvas');c.width=w;c.height=hh;
+        var ctx=c.getContext('2d');
+        ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,hh);
+        ctx.drawImage(img,0,0,w,hh);
+        var out;
+        try{out=c.toDataURL('image/jpeg',quality);}catch(e){out=rd.result;}
+        if(out&&out.length>700000){try{out=c.toDataURL('image/jpeg',0.55);}catch(e2){}}
+        res(out);
+      };
+      img.src=rd.result;
+    };
+    rd.readAsDataURL(file);
+  });
+}
+function dataURLtoBlob(u){
+  var parts=u.split(','),bin=atob(parts[1]||''),i,a=new Uint8Array(bin.length);
+  for(i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+  return new Blob([a],{type:'image/jpeg'});
+}
+function pickImage(path,label,maxSize,quality){
+  var inp=document.createElement('input');
+  inp.type='file';inp.accept='image/*';
+  inp.onchange=function(){
+    var f=inp.files&&inp.files[0];
+    if(!f)return;
+    toast('Photo process ho rahi hai\u2026');
+    compressImage(f,maxSize||1100,quality||0.82).then(function(data){
+      if(REMOTE&&USER){
+        var name=String(path).replace(/[^a-z0-9]+/gi,'_')+'-'+Date.now()+'.jpg';
+        return SB.storage.from(bucket()).upload(name,dataURLtoBlob(data),{contentType:'image/jpeg',upsert:false})
+          .then(function(r){
+            if(r.error)throw r.error;
+            var pub=SB.storage.from(bucket()).getPublicUrl(name);
+            return pub.data.publicUrl;
+          });
+      }
+      return data;
+    }).then(function(url){
+      set(path,url);
+      render();
+      toast(label+' update ho gayi.','ok');
+    }).catch(function(e){toast((e&&e.message)||'Upload failed','bad');});
+  };
+  inp.click();
+}
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+var SECTIONS=[
+  {id:'dashboard',label:'Dashboard',icon:'dash',sub:'Portfolio ka overview',title:'Dashboard'},
+  {sep:'Content'},
+  {id:'hero',label:'Hero Section',icon:'hero',sub:'Home page ka top section — text, link, photo',title:'Hero Section'},
+  {id:'about',label:'About',icon:'about',sub:'About text, photo, facts aur stats',title:'About Section'},
+  {id:'skills',label:'Skills',icon:'skills',sub:'Skills chips jo About ke neeche dikhte hain',title:'Skills'},
+  {id:'tools',label:'Tools',icon:'tools',sub:'AI & Creative tools ki list',title:'Tools Section'},
+  {id:'projects',label:'Projects',icon:'projects',sub:'3 project + "More" button',title:'Projects Section'},
+  {id:'education',label:'Education',icon:'edu',sub:'Education cards',title:'Education Section'},
+  {id:'services',label:'Services',icon:'services',sub:'Services cards',title:'Services Section'},
+  {id:'contact',label:'Contact',icon:'contact',sub:'Contact details aur form note',title:'Contact Section'},
+  {sep:'Site'},
+  {id:'footer',label:'Footer',icon:'footer',sub:'Footer text aur links (year apne aap update)',title:'Footer'},
+  {id:'settings',label:'Settings',icon:'settings',sub:'Password, backup aur reset',title:'Settings'}
+];
+var current='dashboard';
+
+function buildNav(){
+  var ul=document.getElementById('nav');ul.innerHTML='';
+  SECTIONS.forEach(function(s){
+    if(s.sep){ul.appendChild(h('<li class="sep">'+esc(s.sep)+'</li>'));return;}
+    var a=h('<a href="#'+s.id+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[s.icon]+'</svg>'+esc(s.label)+'</a>');
+    a.dataset.id=s.id;
+    if(s.id===current)a.className='on';
+    a.addEventListener('click',function(e){e.preventDefault();go(s.id);});
+    ul.appendChild(h('<li></li>')).appendChild(a);
+  });
+}
+function go(id){
+  current=id;
+  var s=SECTIONS.filter(function(x){return x.id===id;})[0]||SECTIONS[0];
+  document.getElementById('pageTitle').textContent=s.title;
+  document.getElementById('pageSub').textContent=s.sub;
+  buildNav();
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+  closeSide();
+}
+function closeSide(){
+  var side=document.getElementById('side');side.classList.remove('open');
+  var sc=document.querySelector('.scrim');if(sc)sc.remove();
+}
+
+/* =========================================================
+   FIELD BUILDERS
+   ========================================================= */
+function fieldWrap(label,help,inner){
+  var f=h('<div class="field"></div>');
+  f.appendChild(h('<div class="lab"><span>'+esc(label)+'</span>'+(help?'<em>'+esc(help)+'</em>':'')+'</div>'));
+  f.appendChild(inner);
+  return f;
+}
+function textField(f,path){
+  var i=h('<input class="inp" type="text">');
+  i.value=get(path)==null?'':get(path);
+  i.placeholder=f.ph||'';
+  i.addEventListener('input',function(){set(path,i.value);});
+  return fieldWrap(f.l,f.h,i);
+}
+function areaField(f,path){
+  var i=h('<textarea class="inp" rows="'+(f.rows||5)+'"></textarea>');
+  i.value=get(path)==null?'':get(path);
+  i.placeholder=f.ph||'';
+  i.addEventListener('input',function(){set(path,i.value);});
+  return fieldWrap(f.l,f.h,i);
+}
+function listField(f,path){
+  var arr=get(path)||[];
+  var i=h('<input class="inp" type="text">');
+  i.value=arr.join(', ');
+  i.placeholder=f.ph||'Comma separated likhein';
+  i.addEventListener('input',function(){
+    var v=i.value.split(',').map(function(s){return s.trim();}).filter(function(s){return s.length;});
+    set(path,v);
+  });
+  return fieldWrap(f.l,(f.h?f.h+' \u00B7 ':'')+'comma se alag karein',i);
+}
+function selectField(f,path){
+  var s=h('<select class="inp"></select>');
+  (f.opts||[]).forEach(function(o){
+    var op=h('<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>');
+    if(get(path)===o[0])op.selected=true;
+    s.appendChild(op);
+  });
+  s.addEventListener('change',function(){set(path,s.value);});
+  return fieldWrap(f.l,f.h,s);
+}
+function imageField(f,path){
+  var wrap=h('<div></div>');
+  var box=h('<div class="imgctl"></div>');
+  var cur=get(path)||'';
+  var prev;
+  if(cur){prev=h('<div class="imgprev"><img src="'+esc(cur)+'" alt=""></div>');}
+  else{prev=h('<div class="imgprev">'+(f.emptyLabel||'Default<br>photo')+'</div>');}
+  var btns=h('<div class="imgbtns"></div>');
+  var b1=h('<button class="btn sm" type="button">Change photo</button>');
+  b1.addEventListener('click',function(){pickImage(path,f.l,f.max||1100,f.q||0.82);});
+  btns.appendChild(b1);
+  if(cur){
+    var b2=h('<button class="btn sm danger" type="button">Remove</button>');
+    b2.addEventListener('click',function(){set(path,'');render();toast('Photo hata di gayi.','ok');});
+    btns.appendChild(b2);
+  }
+  box.appendChild(prev);box.appendChild(btns);
+  wrap.appendChild(box);
+  wrap.appendChild(h('<div class="imgnote">JPG / PNG / WEBP. Photo apne aap resize aur compress hoke save hoti hai (max '+((f.max||1100))+'px).</div>'));
+  return fieldWrap(f.l,f.h,wrap);
+}
+function checkField(f,path){
+  var w=h('<label class="fieldcheck"></label>');
+  var c=h('<input type="checkbox">');
+  c.checked=!!get(path);
+  c.addEventListener('change',function(){set(path,c.checked);});
+  var t=h('<span><b>'+esc(f.l)+'</b><small>'+esc(f.h||'')+'</small></span>');
+  w.appendChild(c);w.appendChild(t);
+  return w;
+}
+
+function repeatField(f,path){
+  var wrap=h('<div class="field"></div>');
+  wrap.appendChild(h('<div class="lab"><span>'+esc(f.l)+'</span><em>'+esc(f.h||'')+'</em></div>'));
+  var rows=h('<div class="rows"></div>');
+  wrap.appendChild(rows);
+  var add=h('<button class="addbtn" type="button">+ Add '+(f.noun||'item')+'</button>');
+  wrap.appendChild(add);
+
+  function paint(){
+    rows.innerHTML='';
+    var arr=get(path)||[];
+    if(!arr.length){rows.appendChild(h('<div class="rowcard" style="padding:18px;color:var(--muted)">Kuch nahi hai. "+ Add" dabakar shuru karein.</div>'));}
+    arr.forEach(function(item,i){
+      var rc=h('<div class="rowcard"></div>');
+      if(f.rowTitle){
+        var t=f.rowTitle(item,i);
+        rc.appendChild(h('<div class="rowhead"><i></i>'+esc(t)+'</div>'));
+      }
+      (f.fields||[]).forEach(function(sf){
+        var p=path+'.'+i+'.'+sf.k;
+        if(sf.t==='area')rc.appendChild(areaField(sf,p));
+        else if(sf.t==='select')rc.appendChild(selectField(sf,p));
+        else if(sf.t==='image')rc.appendChild(imageField(sf,p));
+        else rc.appendChild(textField(sf,p));
+      });
+      var del=h('<button class="rowdel" type="button" title="Delete">\u2715</button>');
+      del.addEventListener('click',function(){
+        var a=get(path)||[];a.splice(i,1);set(path,a);paint();
+        toast('Item delete ho gaya.','ok');
+      });
+      rc.appendChild(del);
+      rows.appendChild(rc);
+    });
+  }
+  paint();
+  add.addEventListener('click',function(){
+    var a=(get(path)||[]).slice();
+    var seed={};
+    (f.fields||[]).forEach(function(sf){
+      seed[sf.k]= sf.t==='select' ? ((sf.opts&&sf.opts[0][0])||'') : '';
+    });
+    a.push(Object.assign({},f.blank||{},seed));
+    set(path,a);paint();
+    toast('Naya item add hua.','ok');
+  });
+  return wrap;
+}
+
+/* =========================================================
+   SECTIONS
+   ========================================================= */
+function renderDashboard(){
+  var c=document.getElementById('content');
+  var used=sizeOf(), pct=Math.min(100,Math.round(used/(4.5*1024*1024)*100));
+  var cloud=REMOTE
+    ? '<div class="panel"><h3>Supabase connected \u2601</h3><p class="note">Signed in as <b>'+esc((USER&&USER.email)||'admin')+'</b> \u00B7 edits database me save hote hain aur portfolio unhe realtime dikhata hai.</p></div>'
+    : '<div class="panel"><h3>Local mode</h3><p class="note">Supabase config incomplete hai \u2014 edits isi browser me save hote hain. <b>supabase-config.js</b> me URL + anon key bharein.</p></div>';
+  var html=''
+  +cloud
+  +'<div class="stat-grid">'
+    +stat('projects',D.projects.length,'Projects')
+    +stat('skills',D.skills.length,'Skills')
+    +stat('tools',D.tools.length,'Tools')
+    +stat('edu',D.education.length,'Education')
+    +stat('services',D.services.length,'Services')
+    +stat('contact',D.contact.items.length,'Contact links')
+  +'</div>'
+
+  +'<div class="two">'
+    +'<div class="panel"><h3>Quick edit</h3><p class="note">Sabse zyada use hone wale section.</p>'
+      +'<div class="quick">'
+        +qbtn('hero','Hero — text, link, photo')
+        +qbtn('about','About — text & image')
+        +qbtn('projects','Projects — add / remove')
+        +qbtn('footer','Footer — year auto')
+      +'</div>'
+      +'<div class="hr"></div>'
+      +'<h3>Storage</h3>'
+      +'<div class="bar"><i style="width:'+pct+'%"></i></div>'
+      +'<p class="tagline">'+(used/1024).toFixed(1)+' KB used of ~4.5 MB browser limit. Photos apne aap compress hoti hain.</p>'
+      +'<div class="setrow" style="margin-top:12px">'
+        +'<button class="btn soft sm" data-act="export">Download backup (JSON)</button>'
+        +'<button class="btn ghost sm" data-act="import">Restore from backup</button>'
+      +'</div>'
+    +'</div>'
+
+    +'<div class="panel"><h3>Projects preview</h3><p class="note">Site par pehle 3 project dikhte hain, uske baad "More" button.</p>'
+      +'<div class="rows">'
+      + D.projects.map(function(p,i){
+          return '<div class="rowcard" style="padding:13px 14px"><div class="rowhead"><i></i>'+(i+1)+'. '+esc(p.title||'Untitled')+'</div>'
+          +'<div class="tagline">'+esc(p.tag||'Project')+(p.link?' \u00B7 <a href="'+esc(p.link)+'" target="_blank" rel="noopener">link</a>':'')+'</div></div>';
+        }).join('')
+      +'</div>'
+      +'<div class="hr"></div>'
+      +'<h3>Publish check</h3>'
+      +'<p class="tagline">'
+        +(D.contact.email? '<span class="badge ok">\u2713 Contact form active</span> ' : '<span class="badge">Contact form: email add karein</span> ')
+        +(D.projects.length>3? '<span class="badge ok">\u2713 More button active</span>' : '<span class="badge">More button 4th project par dikhega</span>')
+      +'</p>'
+    +'</div>'
+  +'</div>';
+  c.innerHTML=html;
+  c.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.go);});});
+  c.querySelectorAll('[data-act]').forEach(function(b){b.addEventListener('click',function(){act(b.dataset.act);});});
+
+  function stat(ic,n,l){
+    return '<div class="stat"><span class="ic"><svg viewBox="0 0 24 24">'+ICON[ic]+'</svg></span><span><b>'+n+'</b><span>'+l+'</span></span></div>';
+  }
+  function qbtn(id,label){
+    return '<button type="button" data-go="'+id+'">'+label+' \u2192</button>';
+  }
+}
+
+function addFields(list,fields,path){
+  fields.forEach(function(f){
+    var p=(path&&f.k)?path+'.'+f.k:(f.k||path);
+    if(f.t==='area')list.push(areaField(f,p));
+    else if(f.t==='list')list.push(listField(f,p));
+    else if(f.t==='select')list.push(selectField(f,p));
+    else if(f.t==='image')list.push(imageField(f,p));
+    else if(f.t==='repeat')list.push(repeatField(f,p));
+    else if(f.t==='check')list.push(checkField(f,p));
+    else list.push(textField(f,p));
+  });
+}
+function panel(title,note,nodes){
+  var p=h('<div class="panel"></div>');
+  p.appendChild(h('<h3>'+esc(title)+'</h3>'));
+  if(note)p.appendChild(h('<p class="note">'+esc(note)+'</p>'));
+  nodes.forEach(function(n){p.appendChild(n);});
+  return p;
+}
+
+function renderSection(id){
+  var c=document.getElementById('content');
+  c.innerHTML='';
+  var fields=[];
+
+  if(id==='hero'){
+    addFields(fields,[
+      {k:'eyebrow',l:'Eyebrow text',h:'chhota uppercase label',ph:'Portfolio 2026'},
+      {k:'greeting',l:'Greeting line',h:'"Hello, I\u2019m"',ph:'Hello, I\u2019m'},
+      {k:'name',l:'Big name (H1)',h:'hero ka main naam'},
+      {k:'introRole',l:'Intro screen role',h:'loading screen par dikhta hai'},
+      {k:'rolePrefix',l:'Role line prefix',h:'typing effect se pehle',ph:'I\u2019m a '},
+      {k:'typed',l:'Typing roles',t:'list',h:'ye words typing effect me aate hain',ph:'Digital Marketer, Website Builder, Video Editor'},
+      {k:'lead',l:'Hero paragraph',t:'area',h:'intro ke neeche wala text',rows:4},
+      {k:'pills',l:'Skill pills',t:'list',h:'round chips',ph:'Digital Marketing with AI, Video Editor'},
+      {k:'cta',t:'repeat',l:'Buttons',h:'hero ke CTA buttons',noun:'button',
+        rowTitle:function(b){return b.label||'New button';},
+        blank:{label:'',href:'',style:'solid'},
+        fields:[
+          {k:'label',l:'Button text',ph:'See my work'},
+          {k:'href',l:'Link',h:'#projects ya https://\u2026',ph:'#projects'},
+          {k:'style',l:'Style',t:'select',opts:[['solid','Filled (blue)'],['ghost','Outline']]}
+        ]},
+      {k:'photo',l:'Hero photo',t:'image',h:'bada round photo, right side',emptyLabel:'Default<br>photo',max:1100,q:0.82}
+    ],'hero');
+  }
+
+  else if(id==='about'){
+    addFields(fields,[
+      {k:'eyebrow',l:'Eyebrow',ph:'Who I am'},
+      {k:'title',l:'Heading',ph:'About Me'},
+      {k:'text',l:'About text',t:'area',rows:6},
+      {k:'photo',l:'About photo',t:'image',h:'round photo, right side',emptyLabel:'Default<br>photo',max:1000,q:0.82},
+      {k:'facts',t:'repeat',l:'Fact boxes',h:'photo se pehle chhote boxes',noun:'fact',
+        rowTitle:function(x){return x.label||'New fact';},
+        blank:{label:'',value:''},
+        fields:[{k:'label',l:'Label',ph:'Education'},{k:'value',l:'Value',ph:'B.A. \u2013 First Year'}]},
+      {k:'stats',t:'repeat',l:'Counter stats',h:'animated numbers',noun:'stat',
+        rowTitle:function(x){return (x.value||'0')+' \u2014 '+(x.label||'');},
+        blank:{value:'',label:''},
+        fields:[{k:'value',l:'Number',ph:'3'},{k:'label',l:'Label',ph:'Projects'}]},
+      {k:'cta',t:'repeat',l:'Buttons',noun:'button',
+        rowTitle:function(b){return b.label||'New button';},
+        blank:{label:'',href:'',style:'solid'},
+        fields:[
+          {k:'label',l:'Button text'},
+          {k:'href',l:'Link',ph:'#projects'},
+          {k:'style',l:'Style',t:'select',opts:[['solid','Filled (blue)'],['ghost','Outline']]}
+        ]}
+    ],'about');
+  }
+
+  else if(id==='skills'){
+    addFields(fields,[{k:'',l:'Skill chips',t:'list',h:'About ke neeche grid',ph:'Digital Marketing, AI Tools, Website Building'}],'skills');
+    c.appendChild(panel('Skills','Ye chips "My Skills" section me grid me dikhti hain.',fields));
+    return;
+  }
+
+  else if(id==='tools'){
+    addFields(fields,[{
+      k:'',t:'repeat',l:'Tools',h:'AI & Creative tools',noun:'tool',
+      rowTitle:function(t){return t.name||'New tool';},
+      blank:{name:'',short:'',color:'#2F5BD0'},
+      fields:[
+        {k:'name',l:'Tool name',ph:'ChatGPT'},
+        {k:'short',l:'Badge text',h:'icon ke andar 2\u20133 letters',ph:'GPT'},
+        {k:'color',l:'Badge colour',h:'hex code',ph:'#10806A'},
+        {k:'image',l:'Tool logo (optional)',t:'image',h:'logo_url column me save hoga',emptyLabel:'No logo',max:300,q:0.9}
+      ]
+    }],'tools');
+    c.appendChild(panel('Tools Section','Har tool ka ek coloured badge + naam dikhta hai.',fields));
+    return;
+  }
+
+  else if(id==='projects'){
+    var f=[{
+      k:'',t:'repeat',l:'Projects',h:'pehle 3 dikhte hain, baaki "More" button ke peeche',
+      noun:'project',
+      rowTitle:function(p,i){return (i+1)+'. '+(p.title||'New project');},
+      blank:{tag:'',title:'',desc:'',link:'',linkLabel:'',image:''},
+      fields:[
+        {k:'tag',l:'Category tag',ph:'Website'},
+        {k:'title',l:'Project title',ph:'Durga Pharma'},
+        {k:'desc',l:'Description',t:'area',rows:4},
+        {k:'link',l:'Project link',h:'khaali chhod sakte hain',ph:'https://\u2026'},
+        {k:'linkLabel',l:'Button text',ph:'Visit website \u2192'},
+        {k:'image',l:'Project screenshot',t:'image',h:'card ke upar image',emptyLabel:'No image',max:1200,q:0.8}
+      ]
+    }];
+    addFields(fields,f,'projects');
+    var p=panel('Projects Section','Total '+D.projects.length+' projects \u00B7 site par pehle 3 dikhenge, phir "More" button aayega.',fields);
+    var note=h('<div class="setrow"><span class="badge">3 se zyada honge tabhi More button dikhega</span>'
+      +'<span class="badge'+(D.projects.length>3?' ok':'')+'">'+D.projects.length+' project saved</span></div>');
+    p.appendChild(note);
+    c.appendChild(p);
+    return;
+  }
+
+  else if(id==='education'){
+    addFields(fields,[{
+      k:'',t:'repeat',l:'Education cards',noun:'education',
+      rowTitle:function(x){return x.title||'New education';},
+      blank:{tag:'',title:'',desc:''},
+      fields:[
+        {k:'tag',l:'Small tag',ph:'Currently studying'},
+        {k:'title',l:'Title',ph:'B.A. \u2013 First Year'},
+        {k:'desc',l:'Description',t:'area',rows:3}
+      ]
+    }],'education');
+    c.appendChild(panel('Education Section','Education section ke cards.',fields));
+    return;
+  }
+
+  else if(id==='services'){
+    addFields(fields,[{
+      k:'',t:'repeat',l:'Service cards',noun:'service',
+      rowTitle:function(x){return x.title||'New service';},
+      blank:{title:'',desc:''},
+      fields:[{k:'title',l:'Title',ph:'Website Design'},{k:'desc',l:'Description',t:'area',rows:3}]
+    }],'services');
+    c.appendChild(panel('Services Section','Services section ke cards.',fields));
+    return;
+  }
+
+  else if(id==='contact'){
+    addFields(fields,[
+      {k:'title',l:'Heading',ph:'Let\u2019s Work Together!'},
+      {k:'lead',l:'Intro line',t:'area',rows:3},
+      {k:'email',l:'Contact form email',h:'ye bharoge tabhi form kaam karega',ph:'you@example.com'},
+      {k:'items',t:'repeat',l:'Contact cards',noun:'card',
+        rowTitle:function(x){return x.label||'New card';},
+        blank:{label:'',value:'',href:'',icon:'mail'},
+        fields:[
+          {k:'label',l:'Label',ph:'GitHub'},
+          {k:'value',l:'Value / username',ph:'vivekpawar002006-svg'},
+          {k:'href',l:'Link (optional)',ph:'https://\u2026'},
+          {k:'icon',l:'Icon',t:'select',opts:[['code','Code / GitHub'],['mail','Email'],['phone','Phone'],['insta','Instagram'],['pin','Location']]}
+        ]}
+    ],'contact');
+    c.appendChild(panel('Contact Section','Cards + form. Form tab chalega jab email bhari hogi.',fields));
+    return;
+  }
+
+  else if(id==='footer'){
+    addFields(fields,[
+      {k:'text',l:'Footer text',h:'year se pehle',ph:'Thank you for visiting'},
+      {k:'linkLabel',l:'Link text',ph:'GitHub'},
+      {k:'github',l:'Link URL',ph:'https://github.com/\u2026'}
+    ],'footer');
+    var y=new Date().getFullYear();
+    c.appendChild(panel('Footer','Year apne aap update hota hai \u2014 abhi footer me dikhega: '+y+'.',fields));
+    var preview=h('<div class="mono-note">Thank you for visiting \u00B7 \u00A9 '+y+' '+esc(D.hero.name)+' \u00B7 <a href="'+esc(D.footer.github)+'" target="_blank" rel="noopener">'+esc(D.footer.linkLabel)+'</a></div>');
+    c.appendChild(panel('Live preview','Footer ab aisa dikhega:',[preview]));
+    return;
+  }
+
+  else if(id==='settings'){
+    renderSettings(c);return;
+  }
+
+  c.appendChild(panel('Edit content','Sab kuch turant save hota hai — "View live site" par jaakar dekh lein.',fields));
+}
+
+function renderSettings(c){
+  /* password */
+  var w=h('<div></div>');
+  var p1=h('<input class="inp" type="password" placeholder="Naya password" style="margin-bottom:10px">');
+  var p2=h('<input class="inp" type="password" placeholder="Naya password dobara">');
+  var msg=h('<p class="err"></p>');
+  var btn=h('<button class="btn" type="button">Update password</button>');
+  btn.addEventListener('click',function(){
+    if(p1.value.length<4){msg.textContent='Password kam se kam 4 characters ka ho.';return;}
+    if(p1.value!==p2.value){msg.textContent='Dono password match nahi kar rahe.';return;}
+    btn.disabled=true;btn.textContent='Updating\u2026';
+    function done(ok,text){
+      btn.disabled=false;btn.textContent='Update password';
+      if(!ok){msg.textContent=text||'Password update nahi hua.';return;}
+      p1.value='';p2.value='';msg.textContent='';
+      toast('Password badal diya gaya.','ok');
+    }
+    if(REMOTE&&USER){
+      SB.auth.updateUser({password:p1.value}).then(function(r){
+        if(r.error)done(false,r.error.message);else done(true);
+      }).catch(function(e){done(false,(e&&e.message)||'');});
+    }else{
+      done(setPass(p1.value),'Save nahi hua (storage blocked).');
+    }
+  });
+  w.appendChild(p1);w.appendChild(p2);w.appendChild(msg);w.appendChild(btn);
+  c.appendChild(panel('Change password',
+    REMOTE?'Ye password Supabase Auth me change hoga. Naya password yaad rakhein.':
+           'Local mode: default tha admin123. Naya password yaad rakhein.',[w]));
+
+  c.appendChild(panel('Supabase status',REMOTE
+    ? 'Connected \u2601 \u00B7 '+esc(CFG.url||'')+' \u00B7 table: '+esc(CFG.table||'portfolio_content')+' \u00B7 bucket: '+esc(CFG.bucket||'portfolio')+' \u00B7 signed in as '+esc((USER&&USER.email)||'admin')
+    : 'Not configured. supabase-config.js me Project URL aur anon public key bharein, supabase-setup.sql SQL Editor me chalayein, phir AUTH user bana kar reload karein.',
+    [h('<div class="mono-note">'+(REMOTE?esc(CFG.url||''):'window.SUPA_CONFIG = { url: \u2018https://xxxx.supabase.co\u2019, anonKey: \u2018eyJ...\u2019 }')+'</div>')]));
+
+  /* backup */
+  var b=h('<div class="setrow"></div>');
+  var ex=h('<button class="btn soft" type="button">Download backup (JSON)</button>');
+  var im=h('<button class="btn ghost" type="button">Restore backup</button>');
+  ex.addEventListener('click',function(){act('export');});
+  im.addEventListener('click',function(){act('import');});
+  b.appendChild(ex);b.appendChild(im);
+  c.appendChild(panel('Backup',REMOTE
+    ? 'Data Supabase me hai. Phir bhi JSON backup download kar lena \u2014 kabhi zaroor aaye.'
+    : 'Naye computer / browser me data le jaane ke liye export karein, wahan import karein.',[b,
+    h('<div class="mono-note">'+(REMOTE?'Supabase database + browser cache.':'Browser storage me save hota hai (localStorage). Isliye backup zaroor rakhein.')+'</div>')]));
+
+  /* reset */
+  var r=h('<div class="setrow"></div>');
+  var rb=h('<button class="btn danger" type="button">Reset everything to default</button>');
+  rb.addEventListener('click',function(){
+    if(confirm('Saara content default par reset kar dein? Aapke kiye gaye edits mit jayenge.')){
+      D=clone(DEFAULTS);persist();setSaveState(true);render();toast('Reset ho gaya.','ok');
+    }
+  });
+  r.appendChild(rb);
+  c.appendChild(panel('Danger zone','Sirf tab karein jab sab wapas chahiye.',[r]));
+
+  var about=h('<div class="panel"><h3>About this panel</h3>'
+   +'<p class="note">Left side menu se section chunein \u2192 edit karein \u2192 automatically save. '
+   +'"View live site" se portfolio me changes dikhte hain. Footer ka year hamesha current saal (<b>'+new Date().getFullYear()+'</b>) dikhata hai.</p></div>');
+  c.appendChild(about);
+}
+
+function act(a){
+  if(a==='export'){
+    var blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
+    var url=URL.createObjectURL(blob);
+    var el=document.createElement('a');
+    el.href=url;el.download='portfolio-backup-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(el);el.click();el.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},1500);
+    toast('Backup download ho gaya.','ok');
+  }else if(a==='import'){
+    var f=document.getElementById('importFile');
+    f.value='';
+    f.onchange=function(){
+      var file=f.files&&f.files[0];if(!file)return;
+      var rd=new FileReader();
+      rd.onload=function(){
+        try{
+          var obj=JSON.parse(rd.result);
+          if(!obj||typeof obj!=='object')throw 0;
+          D=merge(clone(DEFAULTS),obj);
+          persist();setSaveState(true);render();
+          toast('Backup restore ho gaya.','ok');
+        }catch(e){toast('File galat hai — sahi JSON backup chahiye.','bad');}
+      };
+      rd.readAsText(file);
+    };
+    f.click();
+  }
+}
+
+function render(){
+  if(current==='dashboard')renderDashboard();
+  else renderSection(current);
+}
+
+/* =========================================================
+   LOGIN / BOOT
+   ========================================================= */
+function unlock(){
+  document.getElementById('loginWrap').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('brandName').textContent=D.hero.name||'My Portfolio';
+  buildNav();render();setSaveState(!dirty);
+}
+function lock(){
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('loginWrap').classList.remove('hidden');
+  document.getElementById('pw').value='';
+  document.getElementById('loginErr').textContent='';
+  try{sessionStorage.removeItem(SKEY);}catch(e){}
+  clearSavedSessions();
+  USER=null;
+  if(REMOTE&&SB){try{SB.auth.signOut();}catch(e){}}
+}
+function loginError(m){document.getElementById('loginErr').textContent=m||'Login failed.';}
+function doLogin(){
+  var btn=document.getElementById('loginBtn');
+  var pw=document.getElementById('pw').value;
+  if(REMOTE){
+    var em=document.getElementById('email').value.trim();
+    if(!em||!pw){loginError('Email aur password dono daalein.');return;}
+    if(!CFG.adminEmail||em.toLowerCase()!==String(CFG.adminEmail).toLowerCase()){
+      loginError('Ye panel private hai. Sirf owner account login kar sakta hai.');return;
+    }
+    btn.disabled=true;btn.textContent='Signing in\u2026';
+    SB.auth.signInWithPassword({email:em,password:pw}).then(function(r){
+      btn.disabled=false;btn.textContent='Sign in \u2192';
+      if(r.error){loginError(r.error.message||'Email ya password galat hai.');return;}
+      var ue=((r.data.user&&r.data.user.email)||'').toLowerCase();
+      if(!CFG.adminEmail||ue!==String(CFG.adminEmail).toLowerCase()){
+        try{SB.auth.signOut();}catch(err){}
+        USER=null;
+        loginError('Ye panel private hai. Sirf owner account login kar sakta hai.');
+        return;
+      }
+      USER=r.data.user;
+      unlock();loadRemote();
+    }).catch(function(e){
+      btn.disabled=false;btn.textContent='Sign in \u2192';
+      loginError((e&&e.message)||'Login failed.');
+    });
+  }else{
+    if(hash(pw)===getPass()){
+      try{sessionStorage.setItem(SKEY,'1');}catch(err){}
+      unlock();
+    }else{
+      loginError('Password galat hai. Dobara koshish karein.');
+      document.getElementById('pw').select();
+    }
+  }
+}
+document.getElementById('loginForm').addEventListener('submit',function(e){e.preventDefault();doLogin();});
+document.getElementById('pwToggle').addEventListener('click',function(){
+  var i=document.getElementById('pw');
+  var show=i.type==='password';
+  i.type=show?'text':'password';
+  this.textContent=show?'Hide':'Show';
+});
+document.getElementById('logoutBtn').addEventListener('click',lock);
+document.getElementById('saveBtn').addEventListener('click',saveNow);
+document.getElementById('burger').addEventListener('click',function(e){
+  e.stopPropagation();
+  var side=document.getElementById('side');
+  if(side.classList.contains('open')){closeSide();return;}
+  side.classList.add('open');
+  var s=h('<div class="scrim"></div>');
+  s.addEventListener('click',closeSide);
+  document.body.appendChild(s);
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSide();});
+window.addEventListener('beforeunload',function(){
+  if(dirty&&!REMOTE)write(D);
+});
+
+/* ---- boot: restore Supabase session or fall back to local password ---- */
+(function boot(){
+  var hint=document.getElementById('loginHint');
+  if(REMOTE){
+    /* Session intentionally NOT restored: har baar panel kholne par
+       email + password maangega. Koi bhi doosra user login ke bina
+       dashboard nahi dekh sakta. */
+    document.getElementById('email').value=CFG.adminEmail||'';
+    hint.textContent='Har baar login zaroori hai \u2014 session browser me save nahi hoti.';
+    clearSavedSessions();
+  }else{
+    document.getElementById('emailField').classList.add('hidden');
+    document.getElementById('loginSub').textContent='Apne portfolio ko edit karne ke liye password daaliye.';
+    hint.textContent='Local mode: default password admin123. Supabase se connect karne ke liye supabase-config.js me URL + anon key bharein.';
+    try{if(sessionStorage.getItem(SKEY)==='1')unlock();}catch(e){}
+  }
+})();
+})();
+</script>
+</body>
+</html>
