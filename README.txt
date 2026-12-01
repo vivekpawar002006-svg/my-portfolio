@@ -14,16 +14,23 @@ FILES
 PUBLIC SITE (GitHub Pages - only live location)
   - Public portfolio:  https://vivekpawar002006-svg.github.io/my-portfolio/
   - Portfolio alias:   https://vivekpawar002006-svg.github.io/my-portfolio/portfolio.html
-  - Admin panel:       NOT hosted. admin.html is local-only (see below).
+  - Admin panel:       https://vivekpawar002006-svg.github.io/my-portfolio/admin.html
   - Vercel has been removed; no Vercel links or files remain.
 
-PRIVATE ADMIN PANEL (only you)
-  1. Terminal kholein aur is folder me jaayein.
-  2. ./start-admin.sh        (Windows: python -m http.server 8080 --bind 127.0.0.1)
-  3. Browser me kholein: http://127.0.0.1:8080/admin.html
-  4. Login: vivekpawar002006@gmail.com + apna Supabase password.
-  Server sirf 127.0.0.1 par chalta hai, isliye internet se koi access nahi
-  kar sakta. Band karne ke liye Ctrl+C.
+ADMIN PANEL (online, owner only)
+  Open: https://vivekpawar002006-svg.github.io/my-portfolio/admin.html
+  Login: vivekpawar002006@gmail.com + apna Supabase password.
+
+  - Sirf yahi email login kar sakta hai; dusra email panel khol hi nahi payega.
+  - Sirf yahi email data likh sakta hai (Supabase RLS lock:
+    supabase-lock-admin.sql + supabase-remove-old-policies.sql).
+  - Naye sign-ups blocked hain, isliye koi naya account nahi bana sakta.
+  - Page noindex,nofollow hai aur robots.txt me disallowed hai.
+
+  LOCAL OPTION (agar internet na ho)
+  1. ./start-admin.sh   (Windows: python -m http.server 8080 --bind 127.0.0.1)
+  2. Browser: http://127.0.0.1:8080/admin.html
+  Ya zip extract karke admin.html par double-click karein.
 
 SEO / INDEXING
   - Public pages (index.html and portfolio.html) are index,follow and canonical
