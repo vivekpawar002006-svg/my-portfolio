@@ -1,8 +1,12 @@
 -- ============================================================
 -- SUPABASE SETUP for Vivek Pawar portfolio admin
--- Run this once in: Supabase Dashboard -> SQL Editor -> New query -> Run
--- Safe to run again. Uses the project's EXISTING tables:
---   site_content, projects, skills, education, tools
+--
+-- !! ALREADY APPLIED to the live project - you do NOT need to run this.
+-- !! It creates OPEN write policies (any authenticated user).
+--    The real lock is supabase-lock-admin.sql.
+--
+-- If you ever re-run this file (fresh project / reset), you MUST run
+-- supabase-lock-admin.sql again right after it, otherwise writes are open.
 -- ============================================================
 
 -- 1) GRANTS: the admin user signs in as role "authenticated".
