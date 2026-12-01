@@ -6,10 +6,11 @@
 --
 --  What it does:
 --    1. Public READ stays open (the portfolio needs it).
---    2. All WRITES (insert / update / delete) on site_content, projects,
+--    2. Removes ALL old wide-open write policies.
+--    3. All WRITES (insert / update / delete) on site_content, projects,
 --       skills, education, tools + Storage bucket "portfolio" are allowed
 --       ONLY for the owner's JWT.
---    3. Blocks new sign-ups, so nobody else can even create an account.
+--    4. Blocks new sign-ups, so nobody else can even create an account.
 -- ============================================================================
 
 -- 1) Helper: true only for the owner's session -------------------------------
@@ -30,16 +31,27 @@ grant execute on function public.vp_is_admin() to anon, authenticated;
 do $vp$
 declare
   t text;
+  a text;
 begin
   foreach t in array array['site_content','projects','skills','education','tools']
   loop
+    -- remove our own policies first (so re-running is clean)
     execute format('drop policy if exists %I on public.%I', 'vp_read_'  || t, t);
     execute format('drop policy if exists %I on public.%I', 'vp_write_' || t, t);
 
+    -- remove legacy wide-open policies created by earlier setup / Supabase UI
+    execute format('drop policy if exists %I on public.%I', 'Anyone can view ' || t, t);
+    foreach a in array array['insert','update','delete'] loop
+      execute format('drop policy if exists %I on public.%I',
+                     'Authenticated users can ' || a || ' ' || t, t);
+    end loop;
+
+    -- public read
     execute format(
       'create policy %I on public.%I for select to anon, authenticated using (true)',
       'vp_read_' || t, t);
 
+    -- owner-only write
     execute format(
       'create policy %I on public.%I for all to authenticated using (public.vp_is_admin()) with check (public.vp_is_admin())',
       'vp_write_' || t, t);
@@ -67,6 +79,24 @@ drop policy if exists "vp_delete_photos" on storage.objects;
 create policy "vp_delete_photos" on storage.objects
   for delete to authenticated
   using (bucket_id = 'portfolio' and public.vp_is_admin());
+
+-- 3b) Drop legacy storage write policies that reference the portfolio bucket
+do $vp$
+declare p record;
+begin
+  for p in
+    select policyname
+    from pg_policies
+    where schemaname = 'storage'
+      and tablename  = 'objects'
+      and policyname not in ('vp_read_photos','vp_insert_photos','vp_update_photos','vp_delete_photos')
+      and (coalesce(qual,'') like '%portfolio%' or coalesce(with_check,'') like '%portfolio%')
+  loop
+    execute format('drop policy if exists %I on storage.objects', p.policyname);
+    raise notice 'Dropped legacy storage policy: %', p.policyname;
+  end loop;
+end
+$vp$;
 
 -- 4) Block every new sign-up except the owner --------------------------------
 create or replace function public.vp_block_new_signups()
@@ -98,12 +128,24 @@ begin
 end
 $vp$;
 
--- 5) Verify -----------------------------------------------------------------
+-- 5) VERIFY: this list must contain NO "Authenticated users can ..." rows ----
 select tablename, policyname, cmd, roles::text
 from pg_policies
 where schemaname = 'public'
   and tablename in ('site_content','projects','skills','education','tools')
 order by tablename, policyname;
+
+-- 5b) Storage policies on the portfolio bucket
+select policyname, cmd, roles::text
+from pg_policies
+where schemaname = 'storage' and tablename = 'objects'
+order by policyname;
+
+-- 5c) Sign-up blocker installed?  Expect one row: vp_block_new_signups
+select tgname as signup_trigger
+from pg_trigger
+where tgrelid = 'auth.users'::regclass
+  and tgname = 'vp_block_new_signups';
 
 -- Optional: list existing auth accounts (must be only the owner)
 -- select id, email, created_at, email_confirmed_at from auth.users order by created_at;
