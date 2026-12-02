@@ -204,6 +204,17 @@ async function handle(req, res) {
 
   // --- API ---------------------------------------------------------------
   if (urlPath.startsWith('/api/')) {
+    // CORS preflight (browser normally needs it only for non-simple requests,
+    // but returning it keeps the API usable from any origin/framework).
+    if (req.method === 'OPTIONS') {
+      return send(res, 204, 'text/plain; charset=utf-8', '', {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+        'Access-Control-Allow-Headers': 'Accept, Content-Type',
+        'Access-Control-Max-Age': '86400'
+      });
+    }
+
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       return sendJson(res, 405, { error: 'method_not_allowed', message: 'Sirf GET allowed hai' });
     }

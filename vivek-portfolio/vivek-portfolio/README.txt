@@ -77,6 +77,8 @@ HOW IT WORKS AFTER SETUP
     aapke browser par bhi bina password dashboard nahi khol sakta.
   - Uploaded photos go to Storage bucket "portfolio"; only public URLs are
     stored in the database (DB stays small).
+  - Public site: GET https://my-portfolio-twgp.onrender.com/api/content (Render)
+    Backend down ho to seedha Supabase se padsa jata hai.
   - portfolio.html loads the same tables and subscribes to realtime changes,
     so the portfolio updates without a refresh.
   - The root URL (index.html) is the public portfolio. The admin panel is

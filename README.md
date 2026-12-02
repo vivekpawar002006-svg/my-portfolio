@@ -50,7 +50,8 @@ Then open **http://127.0.0.1:8080/admin.html**. Or extract
 
 - HTML, CSS, JavaScript
 - Supabase (Auth, Postgres, Storage, Realtime)
-- GitHub Pages (public hosting)
+- Render (read-only JSON API: `https://my-portfolio-twgp.onrender.com`)
+- Vercel (public site) + GitHub Pages (admin panel)
 
 ## 📁 Project Structure
 

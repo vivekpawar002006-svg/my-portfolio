@@ -468,64 +468,164 @@ window.__VP_APPLY=applyData;
 if(LS)applyData(LS);
 })();
 </script>
+<p id="vpStatus" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0"></p>
 <script>
-/* ===== Supabase: fetch content once + live updates ===== */
+/* =========================================================================
+   DATA LOADER
+   1) Initial load  -> GET {apiBase}/api/content   (Render backend)
+   2) Fallback      -> direct Supabase read         (same data, API down ho to)
+   3) Realtime      -> Supabase channel, fresh direct read (no stale cache)
+   4) Last resort   -> localStorage cache + static markup (already rendered)
+
+   apiBase config me set hai (supabase-config.js). Khaali ho to sirf Supabase.
+   ========================================================================= */
 (function(){
   var cfg=window.SUPA_CONFIG||{};
   var url=String(cfg.url||''),key=String(cfg.anonKey||'');
-  if(!window.supabase||!/^https:\/\//.test(url))return;
-  if(/YOUR_PROJECT|YOUR_ANON/.test(url+key)||key.length<40)return;
-  var sb;
-  try{sb=window.supabase.createClient(url,key);}catch(e){return;}
+  var apiBase=String(cfg.apiBase||'').replace(/\/+$/,'');
+  var API_TIMEOUT=9000, API_RETRY_DELAY=2500, API_RETRIES=1;
+
+  /* Supabase client is optional: API se data tab bhi aayega jab CDN blocked ho. */
+  var sb=null;
+  if(window.supabase&&/^https:\/\//.test(url)&&!/YOUR_PROJECT|YOUR_ANON/.test(url+key)&&key.length>=40){
+    try{sb=window.supabase.createClient(url,key);}catch(e){sb=null;}
+  }
+
   var names=cfg.useExistingSchema!==false&&cfg.tables
     ? [cfg.tables.content,cfg.tables.projects,cfg.tables.skills,cfg.tables.education,cfg.tables.tools]
     : [cfg.table||'portfolio_content'];
+
   function use(data){
-    if(!data||typeof data!=='object'||!window.__VP_APPLY)return;
+    if(!data||typeof data!=='object'||!window.__VP_APPLY)return false;
     window.__VP_APPLY(data);
     try{localStorage.setItem('vp_portfolio_v1',JSON.stringify(data));}catch(e){}
+    return true;
   }
   function palette(){return ['#10806A','#3D4FD6','#1A6FDB','#7D2AE8','#111114','#C4552D','#D6361F','#1B1B1F','#C2500A'];}
   function initials(s){return String(s||'').split(/\s+/).filter(Boolean).map(function(w){return w.charAt(0);}).join('').slice(0,2).toUpperCase()||'AI';}
-  function build(rs){
-    if(names.length===1){
-      var row=rs[0].data&&rs[0].data[0];
-      return row&&row.data?row.data:null;
-    }
-    var site=(rs[0].data&&rs[0].data[0])||{},hero=site.hero||{},about=site.about||{},contact=site.contact||{};
+
+  /* Table rows -> wahi shape jo admin.html ka snapshot use karta hai. */
+  function mapRows(site,projects,skills,education,tools){
+    var hero=(site&&site.hero)||{},about=(site&&site.about)||{},contact=(site&&site.contact)||{};
     var d=(hero._admin&&typeof hero._admin==='object')?JSON.parse(JSON.stringify(hero._admin)):{};
     d.hero=d.hero||{};
     if(hero.name)d.hero.name=hero.name;
     if(Array.isArray(hero.roles)&&hero.roles.length)d.hero.typed=hero.roles.slice();
     if(about.description){d.about=d.about||{};d.about.text=about.description;}
     if(contact.email){d.contact=d.contact||{};d.contact.email=contact.email;}
-    d.projects=(rs[1].data||[]).map(function(r){
+    d.projects=(projects||[]).map(function(r){
       return {tag:'',title:r.name||'',desc:r.description||'',link:r.link||'',linkLabel:'',image:r.image_url||''};});
-    d.skills=(rs[2].data||[]).map(function(r){return r.name;});
-    d.education=(rs[3].data||[]).map(function(r){return {tag:'Education',title:r.degree||'',desc:r.institution||''};});
-    d.tools=(rs[4].data||[]).map(function(r,i){
+    d.skills=(skills||[]).map(function(r){return typeof r==='string'?r:(r.name||'');}).filter(Boolean);
+    d.education=(education||[]).map(function(r){return {tag:'Education',title:r.degree||'',desc:r.institution||''};});
+    d.tools=(tools||[]).map(function(r,i){
       return {name:r.name||'',short:initials(r.name),color:palette()[i%9],image:r.logo_url||''};});
     return d;
   }
+
+  function build(rs){
+    if(names.length===1){
+      var row=rs[0].data&&rs[0].data[0];
+      return row&&row.data?row.data:null;
+    }
+    return mapRows(rs[0].data&&rs[0].data[0],rs[1].data,rs[2].data,rs[3].data,rs[4].data);
+  }
+
+  /* /api/content response: { site_content:[...], projects:[...], ... } */
+  function fromApi(p){
+    if(!p||typeof p!=='object')return null;
+    var site=(Array.isArray(p.site_content)?p.site_content[0]:p.site_content)||null;
+    if(!site&&!Array.isArray(p.projects)&&!Array.isArray(p.skills))return null;
+    return mapRows(site,p.projects,p.skills,p.education,p.tools);
+  }
+
+  var statusEl=document.getElementById('vpStatus');
+  function status(source,message){
+    var prev=window.__VP_STATUS||{};
+    window.__VP_STATUS={source:source,message:message||'',
+      lastError:message||prev.lastError||'',at:new Date().toISOString()};
+    try{document.documentElement.setAttribute('data-vp-source',source);}catch(e){}
+    if(statusEl)statusEl.textContent=message||'';
+    if(message&&window.console&&console.warn)console.warn('[portfolio] '+message);
+  }
+
+  function apiFetch(){
+    var opts={headers:{Accept:'application/json'},cache:'no-store'};
+    var ctl=null,timer=null;
+    if(typeof AbortController!=='undefined'){
+      ctl=new AbortController();opts.signal=ctl.signal;
+      timer=setTimeout(function(){try{ctl.abort();}catch(e){}},API_TIMEOUT);
+    }
+    return fetch(apiBase+'/api/content',opts).then(function(r){
+      if(timer)clearTimeout(timer);
+      if(!r.ok)throw new Error('API HTTP '+r.status);
+      return r.json();
+    },function(err){
+      if(timer)clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  function loadApi(attempt){
+    if(!apiBase)return Promise.reject(new Error('apiBase not configured'));
+    return apiFetch().then(function(payload){
+      var d=fromApi(payload);
+      if(!d)throw new Error('API returned no portfolio data');
+      return d;
+    }).catch(function(err){
+      if(attempt>0){
+        return new Promise(function(done){setTimeout(done,API_RETRY_DELAY);})
+          .then(function(){return loadApi(attempt-1);});
+      }
+      throw err;
+    });
+  }
+
+  function loadSupabaseDirect(){
+    if(!sb)return Promise.reject(new Error('Supabase client unavailable'));
+    return Promise.all(names.map(function(n){return sb.from(n).select('*');})).then(function(rs){
+      if(rs.filter(function(r){return r.error;}).length)throw new Error('Supabase read failed');
+      return build(rs);
+    });
+  }
+
+  function initial(){
+    var fromApi=!!apiBase;
+    var chain=fromApi
+      ? loadApi(API_RETRIES).catch(function(err){
+          fromApi=false;
+          status('supabase','API unavailable ('+(err&&err.message||err)+') - using Supabase');
+          return loadSupabaseDirect();
+        })
+      : loadSupabaseDirect();
+
+    chain.then(function(d){
+      if(use(d))status(fromApi?'api':'supabase','');
+      else status('static','No data returned - showing built-in content');
+    }).catch(function(err){
+      status('cache','Live data unavailable ('+(err&&err.message||err)+') - showing cached content');
+    });
+  }
+
+  /* Realtime refresh: direct read is always fresh; /api/content is cached 15s. */
   var timer=null;
-  function load(){
-    Promise.all(names.map(function(n){return sb.from(n).select('*');})).then(function(rs){
-      var bad=rs.filter(function(r){return r.error;});
-      if(bad.length)return;
-      use(build(rs));
-    }).catch(function(){});
+  function refresh(){
+    loadSupabaseDirect().then(function(d){use(d);status('supabase-live','');})
+      .catch(function(){return loadApi(0).then(function(d){use(d);status('api-live','');}).catch(function(){});});
   }
   function live(){
+    if(!sb)return;
     names.forEach(function(n){
       try{
         sb.channel('vp-'+n.replace(/[^a-z0-9]/gi,''))
           .on('postgres_changes',{event:'*',schema:'public',table:n},function(){
-            clearTimeout(timer);timer=setTimeout(load,180);
+            clearTimeout(timer);timer=setTimeout(refresh,180);
           }).subscribe();
       }catch(e){}
     });
   }
-  load();live();
+
+  status('loading','');
+  initial();live();
 })();
 </script>
 <script>

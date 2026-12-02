@@ -10,6 +10,11 @@ window.SUPA_CONFIG = {
   // Supabase Auth user that is allowed to edit the portfolio
   adminEmail: 'vivekpawar002006@gmail.com',
 
+  // Backend API (Render). Public site reads GET /api/content from here.
+  // Read-only, public anon key on the server — no secrets.
+  // Khaali string '' karne par frontend seedha Supabase se padhega.
+  apiBase: 'https://my-portfolio-twgp.onrender.com',
+
   // This project already has these tables, so use them instead of creating
   // a new portfolio_content table.
   useExistingSchema: true,

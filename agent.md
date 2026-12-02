@@ -84,8 +84,14 @@ add the five tables to `supabase_realtime`. It is already run in the live projec
 1. Admin edits update `D` and call `scheduleSave()` → `persist()` → `remoteSave()`.
 2. `remoteSave()` upserts `site_content` and diff-syncs projects/skills/education/tools via `syncRows`.
 3. Photos are canvas-compressed, uploaded to Storage `portfolio`, and only the public URL goes into JSON.
-4. `portfolio.html` fetches all five tables, builds a `D`-like object and calls `window.__VP_APPLY(data)`.
-5. Realtime channels on all five tables debounce a reload so edits appear without refresh.
+4. Public site (`index.html` / `portfolio.html`) loads `GET {apiBase}/api/content` from the
+   Render backend, maps `site_content`/`projects`/`skills`/`education`/`tools` to a `D`-like
+   object and calls `window.__VP_APPLY(data)`.
+5. If the API is down/slow (9s timeout, one retry) it falls back to a direct Supabase read of
+   the same five tables, then to the `vp_portfolio_v1` localStorage cache.
+6. Realtime channels on all five tables (Supabase) trigger a fresh direct read so edits appear
+   without refresh. The API response is cached 15s server-side, so realtime never reads it.
+7. `apiBase` lives in `supabase-config.js`; set it to `''` to skip the API entirely.
 
 ## Design constraint
 Do not change the visual design/layout of `portfolio.html` or `admin.html`.
