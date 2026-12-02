@@ -11,11 +11,11 @@ FILES
   start-admin.sh      private localhost server for the admin panel
   README.txt          this file
 
-PUBLIC SITE (GitHub Pages - only live location)
-  - Public portfolio:  https://vivekpawar002006-svg.github.io/my-portfolio/
-  - Portfolio alias:   https://vivekpawar002006-svg.github.io/my-portfolio/portfolio.html
+PUBLIC SITE (Vercel)
+  - Public portfolio:  https://vivek-portfolio-umber.vercel.app/
+  - Portfolio alias:   https://vivek-portfolio-umber.vercel.app/portfolio.html
   - Admin panel:       https://vivekpawar002006-svg.github.io/my-portfolio/admin.html
-  - Vercel has been removed; no Vercel links or files remain.
+  - Vercel hosts the public portfolio; GitHub Pages hosts the admin panel.
 
 ADMIN PANEL (online, owner only)
   Open: https://vivekpawar002006-svg.github.io/my-portfolio/admin.html
@@ -34,7 +34,7 @@ ADMIN PANEL (online, owner only)
 
 SEO / INDEXING
   - Public pages (index.html and portfolio.html) are index,follow and canonical
-    to https://vivekpawar002006-svg.github.io/my-portfolio/
+    to https://vivek-portfolio-umber.vercel.app/
   - admin.html is noindex,nofollow; it is not deployed at all.
   - sitemap.xml lists only the public portfolio root URL.
 

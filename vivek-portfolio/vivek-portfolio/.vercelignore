@@ -1,0 +1,9 @@
+.env
+.env.*
+.gitignore
+admin.html
+start-admin.sh
+README.txt
+supabase-setup.sql
+supabase-lock-admin.sql
+supabase-remove-old-policies.sql

@@ -6,11 +6,11 @@ Personal portfolio website plus a Supabase-powered admin panel.
 
 ## 🔗 Live Links
 
-**Portfolio:** https://vivekpawar002006-svg.github.io/my-portfolio/
+**Portfolio:** https://vivek-portfolio-umber.vercel.app/
 
 **Admin panel:** https://vivekpawar002006-svg.github.io/my-portfolio/admin.html
 
-> Portfolio alias: https://vivekpawar002006-svg.github.io/my-portfolio/portfolio.html
+> Portfolio alias: https://vivek-portfolio-umber.vercel.app/portfolio.html
 
 ## 🔐 Admin Panel (owner only)
 

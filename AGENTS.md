@@ -11,10 +11,13 @@ project. The public site reflects changes live via Supabase Realtime.
 - GitHub: https://github.com/vivekpawar002006-svg/my-portfolio
 - Live public portfolio (root): https://vivekpawar002006-svg.github.io/my-portfolio/
 - GitHub Pages source: `gh-pages` branch, root path `/`
-- Admin panel is **private and local-only**: it is never deployed. Run
-  `./start-admin.sh` and open `http://127.0.0.1:8080/admin.html`.
-- Vercel was removed. Do not deploy the site to Vercel; no Vercel files,
-  tokens or links should exist in the repo.
+- Vercel public portfolio: https://vivek-portfolio-umber.vercel.app/ (alias `/portfolio.html`).
+  Admin is NOT deployed to Vercel.
+- Admin panel (online, owner only): https://vivekpawar002006-svg.github.io/my-portfolio/admin.html
+- Re-deploy Vercel after public-site changes:
+  `npx vercel@latest deploy --prod --yes` run from
+  `vivek-portfolio/vivek-portfolio` (after `vercel link --project vivek-portfolio`).
+- Vercel canonical host is `https://vivek-portfolio-umber.vercel.app` — update canonical/OG/sitemap if it changes.
 
 ## Files
 All app files live in `vivek-portfolio/vivek-portfolio/`:
@@ -113,12 +116,15 @@ when the admin panel is served.
 - `main` is the source of truth. `gh-pages` branch holds the public files only.
 - After any change: commit to `main`, push, then copy the public files to a
   `gh-pages` worktree, commit and push. Regenerate the zip and commit it too.
-- `gh-pages` must contain only: `index.html`, `portfolio.html`, `images/`,
+- `gh-pages` contains: `index.html`, `portfolio.html`, `admin.html`, `images/`,
   `supabase-config.js`, `robots.txt`, `sitemap.xml`, `README.txt`.
-  Never copy `admin.html`, `supabase-setup.sql`, `supabase-lock-admin.sql`
-  or `start-admin.sh` there.
+  Never copy the `.sql` files, `start-admin.sh` or `.env*` there.
+- Vercel contains only the public site; `.vercelignore` excludes `admin.html`,
+  the `.sql` files, `start-admin.sh` and `README.txt`.
 - GitHub Pages builds automatically from `gh-pages`. Verify with curl that the
-  public root and `portfolio.html` return 200, and that `/admin.html` returns 404.
+  public root, `portfolio.html` and `admin.html` return 200.
+- Verify Vercel: root and `portfolio.html` return 200, `/admin.html` returns 404,
+  `/supabase-lock-admin.sql` returns 404.
 
 ## Security
 - The anon/publishable key is fine in the browser; RLS policies are the real guard.

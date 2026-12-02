@@ -6,3 +6,4 @@
 # Never commit Supabase service-role keys
 *service*role*
 .vercel
+.env*
