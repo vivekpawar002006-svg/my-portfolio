@@ -34,6 +34,13 @@ All app files live in `vivek-portfolio/vivek-portfolio/`:
 | `README.txt` | Human-readable setup/testing notes. |
 | `.gitignore` | Blocks `.env*` and any `*service*role*` files. |
 
+Outside that folder, at the repo root:
+
+| File | Purpose |
+|---|---|
+| `backend/server.js` | Optional zero-dependency Node server: serves the site and a read-only JSON API (`/api/health`, `/api/content`). Uses only the public anon key. Never add a `service_role` key. Lives outside the Vercel root directory, so it is not deployed. |
+| `backend/README.md` | How to run/test the optional API server. |
+
 Release zip: `vivek-portfolio-admin-supabase.zip` at repo root. Regenerate it
 after any change with:
 

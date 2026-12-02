@@ -82,6 +82,25 @@ Open `http://127.0.0.1:8080/admin.html` for the private admin panel, or
 Or simply extract `vivek-portfolio-admin-supabase.zip` and double-click
 `admin.html` — it works without a terminal too.
 
+## 🖥️ Optional API server
+
+`backend/server.js` is a small **zero-dependency** Node.js server that serves the
+site and exposes the Supabase data as JSON:
+
+```bash
+node backend/server.js          # http://127.0.0.1:8090/
+```
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/health` | Server status |
+| `GET /api/content` | All five tables as one JSON object |
+| `GET /api/content/<table>` | A single table |
+
+It is **read-only** and uses only the public anon key — no `service_role` key,
+no secrets. The live site does not need it (Supabase + Vercel/GitHub Pages do
+the work); it is there for local or VPS use. See `backend/README.md`.
+
 ## 📦 Release
 
 The latest release archive is available at:
