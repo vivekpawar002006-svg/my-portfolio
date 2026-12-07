@@ -25,11 +25,14 @@ All app files live in `vivek-portfolio/vivek-portfolio/`:
 | File | Purpose |
 |---|---|
 | `index.html` | Public portfolio at root `/`. Full copy of `portfolio.html` with canonical to root. Do NOT redirect to admin. |
-| `admin.html` | **PRIVATE** admin dashboard: Supabase Auth login, all editing UI, autosave, image upload, settings. `noindex,nofollow`. Never deploy this file. |
+| `admin.html` | Admin dashboard: Supabase Auth login, editing UI, image upload, settings, and AI Blog Manager. The login page is served by GitHub Pages but is not secret; owner auth/RLS protect data and writes. `noindex,nofollow`; excluded from Vercel. |
 | `portfolio.html` | Public portfolio alias. Loads Supabase data and subscribes to realtime. Canonical points to root. Design must stay unchanged. |
-| `supabase-config.js` | Public config: Project URL, anon/publishable key, admin email, table names, bucket name. Safe to commit. |
+| `blog-common.js` | UMD shared blog rules used by `admin.html` and the backend: limits, slugify, entity-safe `escapeHtml`, `sanitizeHtml`, word count, outline/facts helpers, SEO score, publish issues, `normalizePost`. Exposes `window.VPBlog` / `require()`. |
+| `vercel.json` | Rewrites `/blog`, `/blog/:path*` and `/blog-sitemap.xml` to the Render backend. Only affects the Vercel public site. |
+| `supabase-config.js` | Public config: Project URL, anon/publishable key, admin email, `apiBase` (Render), table names, bucket name. Safe to commit. |
 | `supabase-setup.sql` | Base schema setup: grants, RLS, storage bucket, realtime publication. |
 | `supabase-lock-admin.sql` | Run once after the setup: public read, owner-only write on all tables + Storage, and blocks new sign-ups. |
+| `supabase-blog-migration.sql` | Run once: `blog_posts` table, indexes, publish/slug/facts triggers, owner RLS, `blog-images` bucket, `vp_publish_due_posts()` + pg_cron, realtime. |
 | `start-admin.sh` | Serves the folder on `127.0.0.1` so the admin panel can be used locally. |
 | `README.txt` | Human-readable setup/testing notes. |
 | `.gitignore` | Blocks `.env*` and any `*service*role*` files. |
@@ -38,15 +41,22 @@ Outside that folder, at the repo root:
 
 | File | Purpose |
 |---|---|
-| `backend/server.js` | Optional zero-dependency Node server: serves the site and a read-only JSON API (`/api/health`, `/api/content`). Uses only the public anon key. Never add a `service_role` key. Lives outside the Vercel root directory, so it is not deployed. |
-| `backend/README.md` | How to run/test the optional API server. |
+| `backend/server.js` | Optional zero-dependency Node server: serves the site, a read-only JSON API (`/api/health`, `/api/content`), the server-rendered blog (`/blog`, `/blog/:slug`, `/blog-sitemap.xml`) and the blog admin/AI API. Uses only the public anon key + forwarded user tokens. Never add a `service_role` key. Lives outside the Vercel root directory, so it is not deployed to Vercel. |
+| `backend/blog-api.js` | Blog routes: public SSR pages/sitemap, admin CRUD, publish/schedule/unpublish gates, AI + image validation. |
+| `backend/blog-data.js` | Supabase REST helpers (anon key or forwarded user token), admin JWT verification, image URL probing, `publishDue()`. |
+| `backend/blog-ai.js` | OpenAI-compatible AI actions (`titles`, `outline`, `full`, `seo`, `facts`, `field`, `check`) with strict no-invention rules. |
+| `backend/blog-views.js` | SSR listing/post/404/setup/error pages + sitemap: one H1, OG/Twitter/canonical/robots, BlogPosting + BreadcrumbList + FAQPage JSON-LD. |
+| `backend/README.md` | How to run/test the optional API server and the blog API/env vars. |
 
-Release zip: `vivek-portfolio-admin-supabase.zip` at repo root. Regenerate it
-after any change with:
+Release zip: `vivek-portfolio-admin-supabase.zip` at repo root. It must include
+both `backend/` and `vivek-portfolio/`, and exclude local secrets/build output.
+Regenerate it after any change with:
 
 ```bash
-cd /workspaces/my-portfolio/vivek-portfolio
-zip -r ../vivek-portfolio-admin-supabase.zip vivek-portfolio -x "*.DS_Store"
+cd /workspaces/my-portfolio
+zip -r -FS vivek-portfolio-admin-supabase.zip backend vivek-portfolio \
+  -x "*/.env*" "*/node_modules/*" "*/.vercel/*" "*/.git/*" \
+     "*service*role*" "*.pem" "*.DS_Store"
 ```
 
 ## Supabase
@@ -93,6 +103,55 @@ add the five tables to `supabase_realtime`. It is already run in the live projec
    without refresh. The API response is cached 15s server-side, so realtime never reads it.
 7. `apiBase` lives in `supabase-config.js`; set it to `''` to skip the API entirely.
 
+## Blog (AI Blog Agent)
+- Table `blog_posts` (see `supabase-blog-migration.sql`). Statuses: `Draft`,
+  `Scheduled`, `Published`. Public (anon) can only read `Published`.
+- Admin flow: `admin.html` → `BLOG` state → `blogReq()` → Render `/api/blog/*`
+  with the signed-in Supabase access token → Supabase REST (RLS is the guard).
+- AI flow: `POST /api/blog/ai` with an action (`titles`, `outline`, `full`,
+  `seo`, `facts`, `field`, `check`). AI only drafts; the human approves the
+  outline and presses Publish/Schedule. Never add server-side auto-publish.
+- Publish gate: `facts_checked` + every fact ticked + valid slug + unique
+  keyword/slug. Enforced in admin, API and a DB trigger (`vp_blog_guard`).
+- Slug is immutable after the first publish (`slug_locked` + trigger + API).
+- Scheduling: `pg_cron` job `vp_publish_due_posts()` every minute is primary;
+  Render interval fallback is idempotent (`BLOG_SCHEDULER=off` disables it).
+  Both only publish already-`Scheduled`, due, facts-checked rows.
+- Public blog is SSR by Render (`/blog`, `/blog/:slug`, `/blog-sitemap.xml`)
+  and Vercel rewrites those paths via `vercel.json`. Blog text must stay in
+  the HTML source — do not convert it to client-only rendering.
+- AI env: `AI_API_KEY` (required), `AI_BASE_URL`, `AI_MODEL`, `AI_TIMEOUT_MS`,
+  `PUBLIC_SITE_URL`. Missing key → `ai_not_configured` (manual editing works).
+
+### Blog migration (manual; never run from the app)
+- The additive SQL is `vivek-portfolio/vivek-portfolio/supabase-blog-migration.sql`.
+  It creates/extends only `blog_posts`, the `blog-images` bucket/policies,
+  Realtime membership, and the due-post scheduler. It does not create or
+  replace portfolio tables and does not delete blog rows.
+- Before applying it, make a Supabase backup and inspect the SQL in the
+  Dashboard SQL Editor. Run it only with the owner's explicit approval; do not
+  run it as part of tests or deployment.
+- The SQL requires the existing `public.vp_is_admin()` helper from
+  `supabase-lock-admin.sql`. Do not edit or rerun that lock file as part of this
+  Blog Agent change.
+- It intentionally stops if an existing `blog_posts` table is not identified
+  as this Blog Agent's table, if focus keywords/meta descriptions are already
+  duplicated, or if an existing `blog-images` bucket is private. Inspect and
+  resolve these cases manually; never drop/overwrite existing tables or rows.
+- After approved execution, verify `blog_posts` RLS policies, public-read-only
+  behavior, the public `blog-images` bucket and owner-only writes, Realtime
+  publication membership, and `vp_publish_due_posts()`/`pg_cron`. If Supabase
+  does not permit `pg_cron`, configure the Render scheduler fallback.
+- Configure and deploy the backend only after migration approval. Required
+  hosting values include `HOST=0.0.0.0`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+  `ADMIN_EMAIL` (or `SUPABASE_ADMIN_EMAIL`) and `PUBLIC_SITE_URL`. AI is
+  optional and server-only: `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`,
+  `AI_TIMEOUT_MS`. Scheduling options: `BLOG_SCHEDULER` and
+  `BLOG_SCHEDULE_INTERVAL_MS`; Render supplies `PORT`.
+- Set the public frontend's `apiBase` to the backend URL and verify Vercel
+  rewrites `/blog`, `/blog/:slug` and `/blog-sitemap.xml` to that backend.
+  Never place an AI key or service-role key in frontend config.
+
 ## Design constraint
 Do not change the visual design/layout of `portfolio.html` or `admin.html`.
 Only backend wiring, data fields and bug fixes are allowed. CSS additions must
@@ -114,24 +173,27 @@ Then open `http://127.0.0.1:8080/admin.html` (private admin) or
 when the admin panel is served.
 
 ## Testing checklist
-1. Syntax: extract every inline `<script>` and run `node --check` on each.
-2. jsdom: stub `window.supabase` + `window.SUPA_CONFIG`, then verify:
+1. Syntax: extract every inline `<script>` and run `node --check` on each;
+   run `node --check` for backend modules.
+2. Local mocks: stub `window.supabase` + `window.SUPA_CONFIG`, then verify:
    boot shows login, wrong password rejected, correct login unlocks,
    hero edit upserts `site_content`, skill add/delete uses correct row ids,
    password change calls `auth.updateUser`, portfolio renders 3 projects + More button,
-   5 realtime channels subscribe.
-3. Live REST (with anon key for reads, user token for writes):
+   5 realtime channels subscribe. Test Blog AI actions with mocked provider
+   responses and SSR with fixture posts; never use production data for fixtures.
+3. Live REST (only with explicit approval and temporary test data):
    auth, INSERT/UPDATE/DELETE on `skills`, `site_content` PATCH, Storage upload/public GET/delete,
    realtime callback after an INSERT.
-4. Always clean up temporary test rows/objects and restore `site_content`.
+4. Always clean up temporary test rows/objects and restore `site_content`;
+   never run the production Blog Agent migration or deploy without approval.
 
 ## Deploy / push
 - `main` is the source of truth. `gh-pages` branch holds the public files only.
 - After any change: commit to `main`, push, then copy the public files to a
   `gh-pages` worktree, commit and push. Regenerate the zip and commit it too.
-- `gh-pages` contains: `index.html`, `portfolio.html`, `admin.html`, `images/`,
-  `supabase-config.js`, `robots.txt`, `sitemap.xml`, `README.txt`.
-  Never copy the `.sql` files, `start-admin.sh` or `.env*` there.
+- `gh-pages` contains: `index.html`, `portfolio.html`, `admin.html`, `blog-common.js`,
+  `images/`, `supabase-config.js`, `robots.txt`, `sitemap.xml`, `README.txt`.
+  Never copy the `.sql` files, `start-admin.sh`, `vercel.json` or `.env*` there.
 - Vercel contains only the public site; `.vercelignore` excludes `admin.html`,
   the `.sql` files, `start-admin.sh` and `README.txt`.
 - GitHub Pages builds automatically from `gh-pages`. Verify with curl that the

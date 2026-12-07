@@ -10,10 +10,11 @@
  *  IMPORTANT (security):
  *    - Yahan koi secret key nahi hai. Sirf PUBLIC anon key use hoti hai
  *      (wo already browser me jaati hai, ismein koi risk nahi).
- *    - service_role key KABHI mat daalna. Writes Supabase RLS se protected
- *      hain aur admin panel apne login ke saath hi likhta hai.
- *    - Ye server read-only hai. Isme edit/save endpoint jaan-boojh kar nahi
- *      hai, kyunki writing ka kaam Supabase Auth + RLS karta hai.
+ *    - service_role key KABHI mat daalna. Blog writes bhi signed-in user ke
+ *      Supabase token ke saath jaate hain, isliye RLS hi asli guard hai.
+ *    - AI key sirf server env (AI_API_KEY) me rehti hai, browser me kabhi nahi.
+ *    - Portfolio content endpoints read-only hain. Blog admin endpoints ke liye
+ *      owner ka Supabase login zaroori hai.
  *
  *  Chalane ka tarika:
  *      node backend/server.js
@@ -29,6 +30,19 @@ const http = require('node:http');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const path = require('node:path');
+
+// Blog modules are loaded defensively: a problem in blog code must never take
+// down the existing portfolio API (/api/content). If they fail, blog routes
+// answer 503 with a clear message.
+let blogApi = null;
+let blogData = null;
+try {
+  blogApi = require('./blog-api.js');
+  blogData = require('./blog-data.js');
+} catch (err) {
+  console.error('✖ Blog modules load nahi hue: ' + ((err && err.message) || err));
+  console.error('  Portfolio API phir bhi chalega. Blog routes 503 denge.');
+}
 
 // ---------------------------------------------------------------------------
 // Paths / config
@@ -47,14 +61,16 @@ let config = { url: '', anonKey: '', adminEmail: '' };
 let cache = { at: 0, data: null };
 
 function loadConfig() {
-  // Env vars jeet-te hain (hosting ke liye), warna supabase-config.js padho.
-  if (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) {
-    return {
-      url: process.env.SUPABASE_URL.replace(/\/+$/, ''),
-      anonKey: process.env.SUPABASE_ANON_KEY,
-      adminEmail: process.env.ADMIN_EMAIL || ''
-    };
-  }
+  const site = String(process.env.PUBLIC_SITE_URL || 'https://vivek-portfolio-umber.vercel.app').replace(/\/+$/, '');
+  const ai = {
+    aiApiKey: process.env.AI_API_KEY || '',
+    aiBaseUrl: process.env.AI_BASE_URL || 'https://api.openai.com/v1',
+    aiModel: process.env.AI_MODEL || 'gpt-4o-mini',
+    aiTimeoutMs: Number(process.env.AI_TIMEOUT_MS || 90000),
+    publicSiteUrl: site,
+    blogScheduler: String(process.env.BLOG_SCHEDULER || 'on').toLowerCase() !== 'off',
+    blogScheduleIntervalMs: Math.max(30000, Number(process.env.BLOG_SCHEDULE_INTERVAL_MS || 60000))
+  };
 
   const src = fs.readFileSync(CONFIG_FILE, 'utf8');
   const pick = (re) => {
@@ -62,9 +78,9 @@ function loadConfig() {
     return m ? m[1] : '';
   };
 
-  const url = pick(/url:\s*'([^']+)'/);
-  const anonKey = pick(/anonKey:\s*'([^']+)'/);
-  const adminEmail = pick(/adminEmail:\s*'([^']+)'/);
+  const url = process.env.SUPABASE_URL || pick(/url:\s*'([^']+)'/);
+  const anonKey = process.env.SUPABASE_ANON_KEY || pick(/anonKey:\s*'([^']+)'/);
+  const adminEmail = process.env.ADMIN_EMAIL || process.env.SUPABASE_ADMIN_EMAIL || pick(/adminEmail:\s*'([^']+)'/);
 
   if (!url || !anonKey) {
     throw new Error(
@@ -74,7 +90,7 @@ function loadConfig() {
     );
   }
 
-  return { url: url.replace(/\/+$/, ''), anonKey, adminEmail };
+  return Object.assign(ai, { url: url.replace(/\/+$/, ''), anonKey, adminEmail });
 }
 
 // ---------------------------------------------------------------------------
@@ -199,21 +215,38 @@ async function streamFile(res, file, stat) {
 // ---------------------------------------------------------------------------
 // HTTP handler
 // ---------------------------------------------------------------------------
+function corsPreflight(res) {
+  return send(res, 204, 'text/plain; charset=utf-8', '', {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Accept, Authorization, Content-Type, Prefer, X-Client-Info',
+    'Access-Control-Max-Age': '86400'
+  });
+}
+
 async function handle(req, res) {
-  const urlPath = new URL(req.url, 'http://' + (req.headers.host || 'localhost')).pathname;
+  const parsed = new URL(req.url, 'http://' + (req.headers.host || 'localhost'));
+  const urlPath = parsed.pathname;
+  const query = parsed.searchParams;
+
+  // --- Blog pages + blog API (SSR, admin writes, AI) ---------------------
+  if (urlPath === '/blog' || urlPath.startsWith('/blog/') || urlPath === '/blog-sitemap.xml' || urlPath.startsWith('/api/blog/')) {
+    if (req.method === 'OPTIONS') return corsPreflight(res);
+    if (!blogApi) {
+      return sendJson(res, 503, {
+        error: 'blog_unavailable',
+        message: 'Blog module is not available on this server. Check the server logs.'
+      });
+    }
+    const handled = await blogApi.route(req, res, urlPath, query, config);
+    if (handled !== false) return;
+  }
 
   // --- API ---------------------------------------------------------------
   if (urlPath.startsWith('/api/')) {
     // CORS preflight (browser normally needs it only for non-simple requests,
     // but returning it keeps the API usable from any origin/framework).
-    if (req.method === 'OPTIONS') {
-      return send(res, 204, 'text/plain; charset=utf-8', '', {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-        'Access-Control-Allow-Headers': 'Accept, Content-Type',
-        'Access-Control-Max-Age': '86400'
-      });
-    }
+    if (req.method === 'OPTIONS') return corsPreflight(res);
 
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       return sendJson(res, 405, { error: 'method_not_allowed', message: 'Sirf GET allowed hai' });
@@ -302,8 +335,12 @@ function main() {
     console.log('  Admin     : http://' + HOST + ':' + PORT + '/admin.html');
     console.log('  Health    : http://' + HOST + ':' + PORT + '/api/health');
     console.log('  Content   : http://' + HOST + ':' + PORT + '/api/content');
+    console.log('  Blog      : http://' + HOST + ':' + PORT + '/blog');
+    console.log('  Sitemap   : http://' + HOST + ':' + PORT + '/blog-sitemap.xml');
     console.log('  Supabase  : ' + config.url);
-    console.log('  Read-only : haan (writes Supabase RLS se hote hain)');
+    console.log('  AI        : ' + (config.aiApiKey ? 'configured (' + config.aiModel + ')' : 'not configured (set AI_API_KEY)'));
+    console.log('  Scheduler : ' + (config.blogScheduler && blogData ? 'on' : 'off') + ' (pg_cron is the primary scheduler)');
+    console.log('  Security  : RLS + owner-only writes; no service_role key');
     console.log('');
 
     if (HOST === '0.0.0.0') {
@@ -311,6 +348,29 @@ function main() {
       console.warn('     Sirf tab use karo jab aapko isi ka intent ho.');
     }
   });
+
+  // Scheduled publishing fallback. Supabase pg_cron is the primary scheduler;
+  // this keeps working even if pg_cron is unavailable, and both are idempotent.
+  if (config.blogScheduler && blogData) {
+    let missingTableWarned = false;
+    const tick = () => {
+      blogData.publishDue(config).then((n) => {
+        if (n > 0) console.log('  Blog scheduler published ' + n + ' post(s).');
+      }).catch((err) => {
+        const code = err && err.code;
+        if (code === 'blog_table_missing') {
+          if (!missingTableWarned) {
+            missingTableWarned = true;
+            console.warn('  Blog scheduler waiting for blog_posts table (run the blog SQL migration).');
+          }
+          return;
+        }
+        console.warn('  Blog scheduler: ' + ((err && err.message) || err));
+      });
+    };
+    setTimeout(tick, 12000).unref();
+    setInterval(tick, config.blogScheduleIntervalMs).unref();
+  }
 
   const stop = (sig) => {
     console.log('\n' + sig + ' mila — server band ho raha hai...');

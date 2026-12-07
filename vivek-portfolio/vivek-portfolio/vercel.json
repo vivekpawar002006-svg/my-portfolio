@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/blog",
+      "destination": "https://my-portfolio-twgp.onrender.com/blog"
+    },
+    {
+      "source": "/blog/:path*",
+      "destination": "https://my-portfolio-twgp.onrender.com/blog/:path*"
+    },
+    {
+      "source": "/blog-sitemap.xml",
+      "destination": "https://my-portfolio-twgp.onrender.com/blog-sitemap.xml"
+    }
+  ]
+}
