@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="supabase-config.js"></script>
+<script src="blog-common.js"></script>
 <style>
 :root{
   --bg:#F1F5FF;--panel:#FFFFFF;--ink:#10286B;--muted:#5A6B99;--line:#E3EAFC;
@@ -143,6 +144,153 @@ textarea.inp{resize:vertical;min-height:104px;line-height:1.6}
 .setrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .mono-note{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:#F7F9FF;border:1px solid var(--line);border-radius:11px;padding:11px 13px;color:var(--muted);word-break:break-all}
 
+/* ---------- BLOG MANAGER ---------- */
+.blogstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.blogstat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 17px;box-shadow:var(--shadow)}
+.blogstat b{display:block;font-size:26px;line-height:1.2;letter-spacing:-.5px}
+.blogstat span{font-size:12.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.blogstat .mini{font-size:11.5px;color:#93A3CC;text-transform:none;letter-spacing:0;font-weight:500;display:block;margin-top:3px}
+.blog-banner{display:flex;gap:12px;align-items:flex-start;background:#FFF6E6;border:1px solid #F5D9A8;border-radius:15px;padding:13px 15px;color:#8A5A0B;font-size:13px;margin-bottom:18px;line-height:1.5}
+.blog-banner.bad{background:#FDECEC;border-color:#F3C9C9;color:#9B2C2C}
+.blog-banner.info{background:#EDF3FF;border-color:#D6E2FB;color:#26478F}
+.blog-banner b{font-weight:700}
+.blog-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.blog-toolbar .sp{flex:1}
+.blog-toolbar input.inp{max-width:260px}
+.blog-toolbar select.inp{max-width:190px}
+.blog-tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+table.blogtable{width:100%;border-collapse:collapse;min-width:760px;font-size:13.5px}
+table.blogtable th{text-align:left;padding:12px 14px;background:#F7F9FF;color:var(--muted);font-size:11px;letter-spacing:.8px;text-transform:uppercase;border-bottom:1px solid var(--line)}
+table.blogtable td{padding:12px 14px;border-bottom:1px solid #EEF2FC;vertical-align:middle}
+table.blogtable tr:last-child td{border-bottom:0}
+table.blogtable td b{display:block;font-size:13.8px;line-height:1.35}
+table.blogtable td small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
+.statuspill{display:inline-flex;align-items:center;gap:5px;border-radius:30px;padding:4px 10px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.statuspill:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.statuspill.draft{background:#EEF1F8;color:#68769A}
+.statuspill.scheduled{background:#FFF3DC;color:#A66A06}
+.statuspill.published{background:#E1F7EC;color:#0E7C46}
+.mini-score{font-weight:700;font-size:13px}
+.mini-score.ok{color:var(--ok)}.mini-score.mid{color:var(--warn)}.mini-score.bad{color:var(--bad)}
+.blog-actions{display:flex;gap:6px;flex-wrap:wrap}
+.iconbtn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 9px;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer}
+.iconbtn:hover{border-color:var(--accent);color:var(--accent)}
+.iconbtn.danger{color:var(--bad);border-color:#F3C9C9;background:#FDECEC}
+.iconbtn.danger:hover{background:var(--bad);color:#fff;border-color:var(--bad)}
+.blog-head{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
+.blog-head h3{margin:0;font-size:20px;letter-spacing:-.3px}
+.blog-head .sub{color:var(--muted);font-size:12.5px;margin:4px 0 0}
+.blog-head .sp{flex:1}
+.backlink{background:none;border:0;color:var(--accent);font-weight:600;cursor:pointer;padding:0;margin-bottom:6px;font-size:13px}
+.stepper{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.step{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:30px;padding:6px 11px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.step i{width:18px;height:18px;border-radius:50%;background:#EEF2FC;color:#7B89AD;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:700}
+.step.done{border-color:#BFE8D2;background:#F2FCF7;color:#0E7C46}
+.step.done i{background:var(--ok);color:#fff}
+.step.now{border-color:var(--accent);background:#EEF3FF;color:var(--accent)}
+.step.now i{background:var(--accent);color:#fff}
+.blog-editor{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+.blog-main{min-width:0}
+.blog-side{position:sticky;top:16px;display:grid;gap:14px}
+.blog-side .panel{margin-bottom:0;padding:18px}
+.blog-side .panel>h3{font-size:14.5px}
+.blogpanel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.blogpanel-title h3{margin:0;font-size:16.5px}
+.blogstep{display:inline-flex;align-items:center;gap:6px;background:#E7EEFF;color:var(--accent);border-radius:30px;padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.counter{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.counter.ok{color:var(--ok)}.counter.bad{color:var(--bad)}
+.regenerate{border:1px solid #D6E2FB;background:#F5F8FF;color:var(--accent);border-radius:9px;padding:5px 9px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.regenerate:hover{background:#E7EEFF}
+.regenerate:disabled{opacity:.55;cursor:not-allowed}
+.field .lab .tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.titleopts{display:grid;gap:8px;margin:10px 0 4px}
+.titleopt{text-align:left;background:#F7F9FF;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;cursor:pointer;color:var(--ink);line-height:1.4}
+.titleopt:hover{border-color:var(--accent);background:#EEF3FF}
+.titleopt b{color:var(--accent);margin-right:6px}
+.slugrow{display:flex;gap:8px;align-items:center}
+.slugrow .inp{flex:1}
+.slugprefix{font-size:11.5px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;margin-top:5px}
+.rtoolbar{display:flex;gap:5px;flex-wrap:wrap;background:#F7F9FF;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;padding:8px}
+.rtoolbar button{border:1px solid #DDE7FC;background:#fff;border-radius:8px;min-width:32px;height:30px;padding:0 8px;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer}
+.rtoolbar button:hover{border-color:var(--accent);color:var(--accent)}
+.rtoolbar .sepv{width:1px;background:var(--line);margin:2px 3px}
+.rte{min-height:430px;max-height:720px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:0 0 12px 12px;padding:20px 22px;font-size:14.5px;line-height:1.7}
+.rte:focus{outline:2px solid #C9D8FB;outline-offset:-2px}
+.rte h2{font-size:21px;margin:22px 0 8px;line-height:1.3}
+.rte h3{font-size:17px;margin:18px 0 6px}
+.rte p{margin:0 0 12px}
+.rte ul,.rte ol{padding-left:22px;margin:0 0 12px}
+.rte img{max-width:100%;border-radius:10px}
+.rte figure{margin:14px 0}
+.rte figcaption{font-size:11.5px;color:var(--muted);text-align:center}
+.rte blockquote{border-left:3px solid var(--accent);margin:12px 0;padding:6px 14px;background:#F7F9FF;color:#33508F}
+.rte:empty:before{content:'Write here, or use Write Full Blog…';color:#A7B3D1}
+.rte-meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:12px;color:var(--muted)}
+.scorecard{background:linear-gradient(135deg,#10286B,#2F5BD0);color:#fff;border-radius:16px;padding:16px 17px;margin-bottom:14px}
+.scorecard .top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.scorecard b{font-size:34px;line-height:1;letter-spacing:-1px}
+.scorecard small{color:#C9D8FF;font-size:11.5px;font-weight:600}
+.scorebar{height:8px;border-radius:10px;background:rgba(255,255,255,.22);margin:11px 0 5px;overflow:hidden}
+.scorebar i{display:block;height:100%;background:#7DF0B1;border-radius:10px;transition:width .25s}
+.checklist{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.checklist li{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.4;color:#4A5C88}
+.checklist li i{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:9px;font-style:normal;flex:none;margin-top:1px;background:#FDECEC;color:var(--bad);font-weight:700}
+.checklist li.ok i{background:#E1F7EC;color:var(--ok)}
+.checklist li.ok{color:#2A6E50}
+.gateline{display:flex;gap:7px;align-items:flex-start;font-size:11.5px;color:#9B2C2C;line-height:1.45;margin-top:7px}
+.gateline:before{content:'!';width:15px;height:15px;border-radius:50%;background:#FDECEC;color:var(--bad);display:grid;place-items:center;font-weight:800;font-size:9px;flex:none;margin-top:1px}
+.factrow{display:flex;gap:8px;align-items:flex-start;background:#F7F9FF;border:1px solid var(--line);border-radius:11px;padding:8px 9px;margin-bottom:7px}
+.factrow input[type=checkbox]{margin-top:3px;accent-color:var(--accent);width:15px;height:15px;flex:none}
+.factrow textarea{flex:1;border:0;background:transparent;font:inherit;font-size:12.5px;color:var(--ink);resize:vertical;min-height:32px;outline:none;line-height:1.45;padding:1px 0}
+.factrow button{border:0;background:transparent;color:#B6C2DE;cursor:pointer;font-size:14px;padding:0 2px;line-height:1.2}
+.factrow button:hover{color:var(--bad)}
+.factrow.checked{background:#F2FCF7;border-color:#CFEEDD}
+.factrow.checked textarea{color:#2A6E50}
+.smallbtn{border:1px solid #D6E2FB;background:#fff;color:var(--accent);border-radius:9px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer}
+.smallbtn:hover{background:#EEF3FF}
+.smallbtn:disabled{opacity:.5;cursor:not-allowed}
+.autolist{display:grid;gap:9px;font-size:12.5px}
+.autolist .row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #E7EDFA;padding-bottom:7px}
+.autolist .row:last-child{border-bottom:0;padding-bottom:0}
+.autolist span{color:var(--muted)}
+.autolist b{text-align:right;font-weight:600;word-break:break-word}
+.faqedit{background:#F7F9FF;border:1px solid var(--line);border-radius:13px;padding:11px;margin-bottom:9px}
+.faqedit .q{font-weight:600;margin-bottom:6px}
+.faqedit textarea{min-height:54px}
+.linkslist{display:grid;gap:7px;margin-bottom:9px}
+.linkrow{display:flex;align-items:center;gap:8px;background:#F7F9FF;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px}
+.linkrow b{flex:1;font-weight:600}
+.linkrow small{color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px}
+.ailoading{display:inline-flex;align-items:center;gap:7px;color:var(--accent);font-weight:600;font-size:12.5px}
+.ailoading:before{content:'';width:12px;height:12px;border:2px solid #C9D8FB;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.checkresult{background:#F7F9FF;border:1px solid var(--line);border-radius:13px;padding:12px 14px;font-size:12.5px;margin-top:10px}
+.checkresult ul{margin:7px 0 0;padding-left:18px}
+.checkresult li{margin-bottom:5px}
+.preview-modal{position:fixed;inset:0;background:rgba(6,15,45,.66);z-index:300;padding:26px 14px;overflow:auto}
+.preview-card{max-width:820px;margin:0 auto;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.preview-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:#F7F9FF;position:sticky;top:0;z-index:2}
+.preview-top b{font-size:13px}
+.preview-body{padding:30px 34px 36px}
+.preview-body h1{font-size:32px;line-height:1.18;margin:0 0 10px;letter-spacing:-.8px}
+.preview-body .pmeta{color:var(--muted);font-size:12.5px;margin-bottom:18px}
+.preview-body img{max-width:100%;border-radius:14px}
+.preview-body h2{font-size:23px;margin:26px 0 8px}
+.preview-body h3{font-size:18px;margin:20px 0 6px}
+.preview-body p{margin:0 0 12px}
+.preview-body ul,.preview-body ol{padding-left:22px}
+.preview-body figcaption{font-size:11.5px;color:var(--muted);text-align:center}
+.preview-body details{background:#F7F9FF;border:1px solid var(--line);border-radius:11px;padding:0 13px;margin-bottom:8px}
+.preview-body summary{cursor:pointer;font-weight:600;padding:11px 0}
+.preview-body details p{margin:0 0 11px;color:#4A5C88;font-size:14px}
+.cover-ph{position:relative;width:100%;display:grid;place-items:center;background:linear-gradient(135deg,#10286B,#2F5BD0)}
+.cover-ph span{font-size:30px;font-weight:800;color:rgba(255,255,255,.28);letter-spacing:3px}
+.cover-ph img{width:100%;height:100%;object-fit:cover;display:block;border-radius:12px}
+.modal-close{border:1px solid #D6E2FB;background:#fff;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink)}
+.htmlsource{width:100%;min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.55}
+@media(max-width:1050px){.blog-editor{grid-template-columns:1fr}.blog-side{position:static;grid-template-columns:1fr 1fr}.scorecard{margin-bottom:0}}
+@media(max-width:700px){.blog-side{grid-template-columns:1fr}.preview-body{padding:22px 18px 26px}.preview-body h1{font-size:26px}}
+
 @media(max-width:900px){
   .side{position:fixed;z-index:60;left:0;top:0;transform:translateX(-100%);transition:transform .28s ease;box-shadow:0 0 60px rgba(0,0,0,.4)}
   .side.open{transform:none}
@@ -233,6 +381,7 @@ var ICON={
   services:'<path d="M12 3l7 4v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7z"/>',
   contact:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   footer:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15h18"/>',
+  blog:'<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-2.7 1.1V21a2 2 0 11-4 0v-.2A1.6 1.6 0 006.6 19l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.6 1.6 0 003 13.6H3a2 2 0 010-4h.1A1.6 1.6 0 004.9 7l-.1-.1a2 2 0 112.8-2.8l.1.1A1.6 1.6 0 0010.4 3V3a2 2 0 014 0v.1A1.6 1.6 0 0017 4.9l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 001.1 2.7H21a2 2 0 010 4h-.1a1.6 1.6 0 00-1.5 1.4z"/>'
 };
 
@@ -624,6 +773,8 @@ var SECTIONS=[
   {id:'education',label:'Education',icon:'edu',sub:'Education cards',title:'Education Section'},
   {id:'services',label:'Services',icon:'services',sub:'Services cards',title:'Services Section'},
   {id:'contact',label:'Contact',icon:'contact',sub:'Contact details aur form note',title:'Contact Section'},
+  {sep:'Blog'},
+  {id:'blog',label:'Blog Manager',icon:'blog',sub:'AI Blog Agent \u2014 draft, review aur publish',title:'Blog Manager'},
   {sep:'Site'},
   {id:'footer',label:'Footer',icon:'footer',sub:'Footer text aur links (year apne aap update)',title:'Footer'},
   {id:'settings',label:'Settings',icon:'settings',sub:'Password, backup aur reset',title:'Settings'}
@@ -1122,8 +1273,1036 @@ function act(a){
 }
 
 function render(){
+  if(current==='blog')return renderBlog();
   if(current==='dashboard')renderDashboard();
   else renderSection(current);
+}
+
+/* =========================================================
+   BLOG MANAGER (AI Blog Agent)
+   ========================================================= */
+var BLOG={posts:[],loaded:false,loading:false,view:'list',id:null,draft:null,saving:false,aiBusy:'',aiConfigured:null,aiModel:'',error:'',q:'',filter:'All',notice:'',token:''};
+var BLOG_SITE='https://vivek-portfolio-umber.vercel.app';
+var BLOG_STEPS=['Keyword & notes','Titles','Slug','Outline','Approve outline','Write blog','SEO fields','Facts check','Save draft'];
+
+function bc(){return window.VPBlog||null;}
+function blogEl(id){return document.getElementById(id);}
+function blogSiteUrl(slug){return BLOG_SITE+'/blog/'+String(slug||'');}
+function blogBlank(){
+  return {
+    focus_keyword:'',experience_notes:['','',''],target_reader:'',language:'English',
+    title:'',title_options:[],slug:'',meta_title:'',meta_description:'',excerpt:'',
+    category:'Web Development',tags:[],cover_image_url:'',cover_image_alt:'',
+    content_html:'',outline:[],outline_approved:false,
+    faqs:[{question:'',answer:''},{question:'',answer:''},{question:'',answer:''}],
+    internal_links:[],facts:[],facts_checked:false,noindex:false,
+    readthrough_checked:false,image_rights_checked:false,
+    status:'Draft',scheduled_for:null,published_at:null,slug_locked:false,workflow_stage:1,source:'manual'
+  };
+}
+function blogFromRow(row){
+  var d=blogBlank(),k;
+  if(row)for(k in row)if(Object.prototype.hasOwnProperty.call(row,k))d[k]=row[k];
+  ['experience_notes','title_options','tags','outline','faqs','internal_links','facts'].forEach(function(x){if(!Array.isArray(d[x]))d[x]=[];});
+  return d;
+}
+function blogClone(o){try{return JSON.parse(JSON.stringify(o));}catch(e){return o;}}
+function blogWordCount(html){return bc()?bc().wordCount(html):0;}
+function blogReading(html){return bc()?bc().readingTime(html):1;}
+
+function blogToken(){
+  if(!REMOTE||!SB)return Promise.reject(new Error('Blog Manager ke liye Supabase login zaroori hai.'));
+  return SB.auth.getSession().then(function(r){
+    var t=r&&r.data&&r.data.session&&r.data.session.access_token;
+    if(t){BLOG.token=t;return t;}
+    if(BLOG.token)return BLOG.token;
+    throw new Error('Session expire ho gayi. Dobara login karein.');
+  }).catch(function(e){
+    if(BLOG.token)return BLOG.token;
+    throw (e&&e.message)?e:new Error('Session expire ho gayi. Dobara login karein.');
+  });
+}
+function blogReq(path,opts){
+  opts=opts||{};
+  if(!CFG.apiBase)return Promise.reject(new Error('supabase-config.js me apiBase (Render backend URL) set karein.'));
+  return blogToken().then(function(t){
+    var headers={Accept:'application/json'};
+    if(opts.body!==undefined)headers['Content-Type']='application/json';
+    if(t)headers.Authorization='Bearer '+t;
+    return fetch(String(CFG.apiBase).replace(/\/+$/,'')+path,{
+      method:opts.method||'GET',headers:headers,
+      body:opts.body===undefined?undefined:JSON.stringify(opts.body)
+    });
+  }).then(function(res){
+    return res.text().then(function(txt){
+      var data=null;try{data=txt?JSON.parse(txt):null;}catch(e){data=null;}
+      if(!res.ok){
+        var err=new Error((data&&data.message)||('Request failed ('+res.status+')'));
+        err.status=res.status;err.code=data&&data.error;err.details=data&&data.details;
+        throw err;
+      }
+      return data;
+    });
+  });
+}
+
+function blogLoad(force){
+  if(BLOG.loading)return Promise.resolve();
+  BLOG.loading=true;BLOG.error='';
+  if(BLOG.view==='list')renderBlog();
+  var p=blogReq('/api/blog/admin/posts').then(function(res){
+    BLOG.posts=(res&&res.posts)||[];
+    BLOG.loaded=true;BLOG.loading=false;
+    if(BLOG.view==='list')renderBlog();
+    return BLOG.posts;
+  }).catch(function(e){
+    BLOG.loading=false;BLOG.loaded=true;BLOG.error=(e&&e.message)||'Blogs load nahi hue.';
+    if(BLOG.view==='list')renderBlog();
+    return [];
+  });
+  if(BLOG.aiConfigured===null)blogReq('/api/blog/ai/status').then(function(s){
+    BLOG.aiConfigured=!!(s&&s.configured);
+    BLOG.aiModel=(s&&s.model)||'';
+    if(BLOG.view==='edit')blogAiStatus('');
+  }).catch(function(){});
+  return p;
+}
+
+function blogOpen(id){
+  var row=BLOG.posts.filter(function(p){return String(p.id)===String(id);})[0];
+  if(!row){toast('Blog nahi mila. Refresh karein.','bad');return;}
+  BLOG.id=row.id;BLOG.draft=blogFromRow(row);BLOG.view='edit';BLOG.notice='';
+  renderBlog();
+  window.scrollTo({top:0,behavior:'auto'});
+}
+function blogNew(){
+  BLOG.id=null;BLOG.draft=blogBlank();BLOG.view='edit';BLOG.notice='';
+  renderBlog();
+  window.scrollTo({top:0,behavior:'auto'});
+}
+
+function blogIssues(){
+  if(!bc())return ['Blog library load nahi hui. Page refresh karein.'];
+  var others=BLOG.posts.filter(function(p){return String(p.id)!==String(BLOG.id);});
+  return bc().publishingIssues(BLOG.draft,{
+    slugs:others.map(function(p){return p.slug;}).filter(Boolean),
+    publishedSlugs:others.filter(function(p){return p.status==='Published';}).map(function(p){return p.slug;}).filter(Boolean),
+    keywords:others.map(function(p){return p.focus_keyword;}).filter(Boolean),
+    descriptions:others.map(function(p){return p.meta_description;}).filter(Boolean)
+  });
+}
+function publishedList(){
+  return BLOG.posts.filter(function(p){return p.status==='Published'&&String(p.id)!==String(BLOG.id);})
+    .map(function(p){return {title:p.title,slug:p.slug,category:p.category};});
+}
+
+/* ---------------- list view ---------------- */
+function blogListHtml(){
+  var posts=BLOG.posts||[];
+  var total=posts.length;
+  var published=posts.filter(function(p){return p.status==='Published';}).length;
+  var draft=posts.filter(function(p){return p.status==='Draft';}).length;
+  var scheduled=posts.filter(function(p){return p.status==='Scheduled';}).length;
+  var scored=posts.filter(function(p){return p.status==='Published'&&typeof p.seo_score==='number';});
+  var avg=scored.length?Math.round(scored.reduce(function(n,p){return n+p.seo_score;},0)/scored.length):0;
+  var good=posts.filter(function(p){return (p.seo_score||0)>=80;}).length;
+
+  var banner='';
+  if(!REMOTE){
+    banner='<div class="blog-banner bad"><div><b>Supabase login zaroori hai.</b><br>Blog Manager sirf online admin panel me chalta hai, owner login ke baad.</div></div>';
+  }else if(!CFG.apiBase){
+    banner='<div class="blog-banner bad"><div><b>Render backend URL missing.</b><br>supabase-config.js me <b>apiBase</b> set karein, warna AI aur SSR blog kaam nahi karega.</div></div>';
+  }else if(BLOG.error){
+    banner='<div class="blog-banner bad"><div><b>Blogs load nahi hue.</b><br>'+esc(BLOG.error)+'<br>Check karein: SQL migration chalayi? Render backend live hai?</div></div>';
+  }else{
+    banner='<div class="blog-banner info"><div><b>AI Blog Agent.</b> AI sirf draft likhta hai \u2014 publish ya schedule hamesha aap karte hain. Har fact check karna zaroori hai.</div></div>';
+  }
+
+  var q=String(BLOG.q||'').toLowerCase();
+  var list=posts.slice().sort(function(a,b){return String(b.updated_at||'').localeCompare(String(a.updated_at||''));});
+  if(BLOG.filter!=='All')list=list.filter(function(p){return p.status===BLOG.filter;});
+  if(q)list=list.filter(function(p){return (String(p.title||'')+' '+String(p.focus_keyword||'')+' '+String(p.category||'')).toLowerCase().indexOf(q)!==-1;});
+
+  var rows=list.map(function(p){
+    var sc=Number(p.seo_score)||0;
+    var cls=sc>=80?'ok':(sc>=60?'mid':'bad');
+    var st=String(p.status||'Draft').toLowerCase();
+    return '<tr>'
+      +'<td><b>'+esc(p.title||'Untitled')+'</b><small>'+esc(p.focus_keyword||'No keyword')+'</small></td>'
+      +'<td>'+esc(p.category||'\u2014')+'</td>'
+      +'<td><span class="statuspill '+st+'">'+esc(p.status||'Draft')+'</span>'
+        +(p.status==='Scheduled'&&p.scheduled_for?'<small>'+esc(bc().formatDateTime(p.scheduled_for))+'</small>':'')+'</td>'
+      +'<td><span class="mini-score '+cls+'">'+sc+'</span><small>'+blogWordCount(p.content_html)+' words</small></td>'
+      +'<td><small>'+esc(bc().formatDateTime(p.updated_at||p.created_at))+ '</small></td>'
+      +'<td><div class="blog-actions">'
+        +'<button class="iconbtn" data-bact="open" data-id="'+esc(p.id)+'">Edit</button>'
+        +'<button class="iconbtn" data-bact="rowpreview" data-id="'+esc(p.id)+'">Preview</button>'
+        +(p.status==='Published'?'<a class="iconbtn" href="'+esc(blogSiteUrl(p.slug))+'" target="_blank" rel="noopener">Live \u2197</a>':'')
+        +'<button class="iconbtn danger" data-bact="rowdelete" data-id="'+esc(p.id)+'" data-title="'+esc(p.title||'Untitled')+'">Delete</button>'
+      +'</div></td></tr>';
+  }).join('');
+
+  if(!rows)rows='<tr><td colspan="6"><div style="padding:30px;text-align:center;color:var(--muted)">'
+    +(total?'Koi blog is filter se match nahi hua.':'Abhi koi blog nahi hai. "New blog" dabakar shuru karein.')
+    +'</div></td></tr>';
+
+  var recent=posts.slice().sort(function(a,b){return String(b.updated_at||'').localeCompare(String(a.updated_at||''));}).slice(0,5);
+  var recentHtml=recent.map(function(p){
+    return '<div class="row"><span>'+esc(p.title||'Untitled')+'</span><b>'+esc(p.status||'Draft')+'</b></div>';
+  }).join('')||'<div class="row"><span>No activity yet.</span><b>\u2014</b></div>';
+
+  return banner
+   +'<div class="blogstats">'
+     +'<div class="blogstat"><span>Total blogs</span><b>'+total+'</b><span class="mini">All drafts + live</span></div>'
+     +'<div class="blogstat"><span>Published</span><b>'+published+'</b><span class="mini">Live on /blog</span></div>'
+     +'<div class="blogstat"><span>Drafts</span><b>'+draft+'</b><span class="mini">Not public</span></div>'
+     +'<div class="blogstat"><span>Scheduled</span><b>'+scheduled+'</b><span class="mini">Auto-publish due</span></div>'
+     +'<div class="blogstat"><span>Avg SEO (live)</span><b>'+avg+'</b><span class="mini">'+good+' posts at 80+</span></div>'
+   +'</div>'
+   +'<div class="blog-toolbar">'
+     +'<button class="btn" data-bact="new" type="button">+ New blog</button>'
+     +'<input class="inp" id="blogSearch" type="search" placeholder="Search title or keyword\u2026" value="'+esc(BLOG.q)+'">'
+     +'<select class="inp" id="blogFilter">'
+       +['All','Draft','Scheduled','Published'].map(function(s){return '<option'+(BLOG.filter===s?' selected':'')+'>'+s+'</option>';}).join('')
+     +'</select>'
+     +'<div class="sp"></div>'
+     +'<button class="btn soft sm" data-bact="refresh" type="button">'+(BLOG.loading?'Loading\u2026':'Refresh')+'</button>'
+   +'</div>'
+   +'<div class="blog-tablewrap"><table class="blogtable"><thead><tr>'
+     +'<th>Blog</th><th>Category</th><th>Status</th><th>SEO</th><th>Updated</th><th>Actions</th>'
+   +'</tr></thead><tbody>'+(BLOG.loading&&!BLOG.loaded?'<tr><td colspan="6"><div style="padding:30px;text-align:center"><span class="ailoading">Loading blogs\u2026</span></div></td></tr>':rows)+'</tbody></table></div>'
+   +'<div class="two" style="margin-top:18px">'
+     +'<div class="panel"><h3>Recent activity</h3><p class="note">Sabse recently updated blogs.</p><div class="autolist">'+recentHtml+'</div></div>'
+     +'<div class="panel"><h3>How publishing works</h3><p class="note">Safe workflow \u2014 AI kabhi khud publish nahi karta.</p>'
+       +'<div class="autolist">'
+         +'<div class="row"><span>1. Keyword, notes, reader</span><b>You</b></div>'
+         +'<div class="row"><span>2. Titles + slug</span><b>AI \u2192 You</b></div>'
+         +'<div class="row"><span>3. Outline approval</span><b>You</b></div>'
+         +'<div class="row"><span>4. Blog + SEO + facts</span><b>AI \u2192 You</b></div>'
+         +'<div class="row"><span>5. Publish / schedule</span><b>You only</b></div>'
+       +'</div></div>'
+   +'</div>';
+}
+
+function renderBlog(){
+  var c=document.getElementById('content');
+  if(!bc()){c.innerHTML='<div class="blog-banner bad"><div><b>blog-common.js load nahi hui.</b><br>File ko admin.html ke saath rakhein aur page hard-refresh karein.</div></div>';return;}
+  if(BLOG.view==='edit'&&BLOG.draft){renderBlogEditor(c);return;}
+  c.onclick=null;c.oninput=null;c.onchange=null;
+  c.innerHTML=blogListHtml();
+  var nw=c.querySelector('[data-bact="new"]');if(nw)nw.addEventListener('click',blogNew);
+  var rf=c.querySelector('[data-bact="refresh"]');if(rf)rf.addEventListener('click',function(){BLOG.loaded=false;blogLoad(true);});
+  var s=c.querySelector('#blogSearch');
+  if(s)s.addEventListener('input',function(){BLOG.q=s.value;renderBlog();var ns=document.getElementById('blogSearch');if(ns){ns.focus();try{ns.setSelectionRange(ns.value.length,ns.value.length);}catch(e){}}});
+  var f=c.querySelector('#blogFilter');
+  if(f)f.addEventListener('change',function(){BLOG.filter=f.value;renderBlog();});
+  c.querySelectorAll('[data-bact="open"]').forEach(function(b){b.addEventListener('click',function(){blogOpen(b.dataset.id);});});
+  c.querySelectorAll('[data-bact="rowpreview"]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var row=BLOG.posts.filter(function(p){return String(p.id)===String(b.dataset.id);})[0];
+      if(!row)return;
+      if(row.status==='Published'&&row.slug){window.open(blogSiteUrl(row.slug),'_blank','noopener');return;}
+      BLOG.id=row.id;BLOG.draft=blogFromRow(row);BLOG.view='edit';renderBlog();
+    });
+  });
+  c.querySelectorAll('[data-bact="rowdelete"]').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(!confirm('Delete "'+(b.dataset.title||'this blog')+'"? Ye wapas nahi aayega.'))return;
+      blogReq('/api/blog/admin/posts/'+b.dataset.id,{method:'DELETE'}).then(function(){
+        toast('Blog delete ho gaya.','ok');
+        BLOG.posts=BLOG.posts.filter(function(p){return String(p.id)!==String(b.dataset.id);});
+        renderBlog();
+      }).catch(function(e){toast(e.message||'Delete failed.','bad');});
+    });
+  });
+  if(!BLOG.loaded&&!BLOG.loading)blogLoad();
+}
+
+/* ---------------- editor helpers ---------------- */
+function blogStepDone(n){
+  var p=BLOG.draft,L=bc().LIMITS;
+  if(n===1)return !!String(p.focus_keyword||'').trim()&&(p.experience_notes||[]).filter(function(x){return String(x||'').trim();}).length>=3&&!!String(p.target_reader||'').trim();
+  if(n===2)return !!String(p.title||'').trim()&&(p.title_options||[]).length>0;
+  if(n===3)return bc().isValidSlug(p.slug);
+  if(n===4)return Array.isArray(p.outline)&&p.outline.length>=5&&p.outline.length<=8;
+  if(n===5)return !!p.outline_approved;
+  if(n===6)return blogWordCount(p.content_html)>=800&&blogWordCount(p.content_html)<=1500;
+  if(n===7)return !!String(p.meta_title||'').trim()&&String(p.meta_description||'').length>=140&&(p.tags||[]).length>=3&&(p.faqs||[]).filter(function(f){return f&&f.question&&f.answer;}).length>=3;
+  if(n===8)return !!p.facts_checked&&bc().allFactsChecked(p.facts);
+  if(n===9)return !!BLOG.id;
+  return false;
+}
+function blogStepsHtml(){
+  var currentStep=1,i;
+  for(i=1;i<=9;i++){if(blogStepDone(i))currentStep=i+1;}
+  currentStep=Math.min(9,currentStep);
+  return '<div class="stepper">'+BLOG_STEPS.map(function(s,i){
+    var n=i+1,cls=blogStepDone(n)?'done':(n===currentStep?'now':'');
+    return '<span class="step '+cls+'"><i>'+(blogStepDone(n)?'\u2713':n)+'</i>'+esc(s)+'</span>';
+  }).join('')+'</div>';
+}
+function blogCounterInfo(name){
+  var p=BLOG.draft,L=bc().LIMITS;
+  if(name==='focus_keyword'){var w=bc().countWords(p.focus_keyword);return {t:w+'/5 words',state:(w>=2&&w<=5)?'ok':'bad'};}
+  if(name==='title'){var l=String(p.title||'').length;return {t:l+'/65',state:(l>=40&&l<=65)?'ok':'bad'};}
+  if(name==='slug'){var sw=bc().slugWords(p.slug).length;return {t:sw+'/6 words',state:(sw>=3&&sw<=6)?'ok':'bad'};}
+  if(name==='meta_title'){var mt=String(p.meta_title||'').length;return {t:mt+'/60',state:(mt>0&&mt<=60)?'ok':'bad'};}
+  if(name==='meta_description'){var md=String(p.meta_description||'').length;return {t:md+'/160',state:(md>=140&&md<=160)?'ok':'bad'};}
+  if(name==='excerpt'){var ex=String(p.excerpt||'').length;return {t:ex+'/200',state:(ex>0&&ex<=200)?'ok':'bad'};}
+  if(name==='cover_image_alt'){var aw=bc().countWords(p.cover_image_alt);return {t:aw+'/15 words',state:(aw>=5&&aw<=15)?'ok':'bad'};}
+  if(name==='tags'){var n=(p.tags||[]).length;return {t:n+'/6 tags',state:(n>=3&&n<=6)?'ok':'bad'};}
+  if(name==='content_html'){var wc=blogWordCount(p.content_html);return {t:wc+' words \u00b7 '+blogReading(p.content_html)+' min',state:(wc>=800&&wc<=1500)?'ok':(wc>=300?'':'bad')};}
+  return null;
+}
+function blogSyncCounters(){
+  document.querySelectorAll('[data-counter]').forEach(function(el){
+    var inf=blogCounterInfo(el.getAttribute('data-counter'));
+    if(!inf)return;
+    el.textContent=inf.t;
+    el.className='counter'+(inf.state?' '+inf.state:'');
+  });
+  var wl=blogEl('blogWordLine');
+  if(wl)wl.textContent=blogWordCount(BLOG.draft.content_html)+' words \u00b7 '+blogReading(BLOG.draft.content_html)+' min read';
+}
+function blogAiStatusHtml(){
+  if(BLOG.aiConfigured===null)return '<span class="counter">AI status check ho raha hai\u2026</span>';
+  if(!BLOG.aiConfigured)return '<div class="gateline" style="color:#8A5A0B">AI key Render par set nahi hai. <b>AI_API_KEY</b> add karke redeploy karein. Manual editing phir bhi chalegi.</div>';
+  return '<span class="badge ok">\u2713 AI ready</span> <span class="counter">'+(BLOG.aiModel?esc(BLOG.aiModel):'configured')+'</span>';
+}
+function blogAiStatus(label){
+  var el=blogEl('blogAiStatus');if(!el)return;
+  el.innerHTML=label?'<span class="ailoading">'+esc(label)+'\u2026</span>':blogAiStatusHtml();
+}
+function blogScoreHtml(){
+  var seo=bc().computeSeo(BLOG.draft,{
+    slugs:BLOG.posts.filter(function(p){return String(p.id)!==String(BLOG.id);}).map(function(p){return p.slug;}).filter(Boolean),
+    publishedSlugs:publishedList().map(function(p){return p.slug;}),
+    keywords:BLOG.posts.filter(function(p){return String(p.id)!==String(BLOG.id);}).map(function(p){return p.focus_keyword;}).filter(Boolean),
+    descriptions:BLOG.posts.filter(function(p){return String(p.id)!==String(BLOG.id);}).map(function(p){return p.meta_description;}).filter(Boolean)
+  });
+  var cls=seo.score>=80?'':(seo.score>=60?'':'');
+  var tips=seo.checks.filter(function(c){return !c.ok;}).slice(0,6);
+  return '<div class="scorecard"><div class="top"><div><small>SEO SCORE</small><b>'+seo.score+'</b><small>/100</small></div>'
+    +'<small>'+seo.words+' words</small></div>'
+    +'<div class="scorebar"><i style="width:'+seo.score+'%"></i></div>'
+    +'<small>'+(seo.score>=80?'Ready to publish':(seo.score>=60?'Almost there \u2014 fix the red items':'Needs work before publishing'))+'</small></div>'
+    +'<ul class="checklist">'+seo.checks.map(function(ch){
+      return '<li class="'+(ch.ok?'ok':'')+'"><i>'+(ch.ok?'\u2713':'\u2715')+'</i><span>'+esc(ch.label)+(ch.detail?' <em style="font-style:normal;color:#93A3CC">('+esc(ch.detail)+')</em>':'')+'</span></li>';
+    }).join('')+'</ul>'
+    +(tips.length?'':'');
+}
+function blogIssuesHtml(){
+  var issues=blogIssues();
+  if(!issues.length)return '<div class="blog-banner info" style="margin:0"><div><b>\u2713 Publish gate clear.</b> Publish ya schedule kar sakte hain.</div></div>';
+  return '<div class="gateline" style="margin-top:0">Publish blocked \u2014 pehle ye theek karein:</div>'
+    +'<ul class="checklist" style="margin-top:8px">'+issues.map(function(x){return '<li><i>!</i><span>'+esc(x)+'</span></li>';}).join('')+'</ul>';
+}
+function blogSyncMeta(){
+  if(!BLOG.draft)return;
+  blogSyncCounters();
+  var sc=blogEl('blogScore');if(sc)sc.innerHTML=blogScoreHtml();
+  var ib=blogEl('blogIssuesBox');if(ib)ib.innerHTML=blogIssuesHtml();
+  var st=blogEl('blogStepper');if(st)st.innerHTML=blogStepsHtml();
+  var wt=blogEl('blogWorkflow');if(wt)wt.textContent=blogWordCount(BLOG.draft.content_html);
+}
+function blogSyncInputs(){
+  if(!BLOG.draft)return;
+  document.querySelectorAll('[data-bf]').forEach(function(el){
+    var n=el.getAttribute('data-bf');
+    if(el.getAttribute('data-rich')==='1')return;
+    if(el.type==='checkbox'){el.checked=!!BLOG.draft[n];return;}
+    var v=BLOG.draft[n];if(v==null)v='';
+    if(el.value!==String(v))el.value=v;
+  });
+  var tg=document.querySelector('[data-tags]');if(tg)tg.value=(BLOG.draft.tags||[]).join(', ');
+  var ol=document.querySelector('[data-outline]');if(ol)ol.value=bc().outlineToText(BLOG.draft.outline);
+  var rich=blogEl('blogRich');if(rich&&rich.innerHTML!==BLOG.draft.content_html)rich.innerHTML=BLOG.draft.content_html;
+  var locked=document.querySelector('[data-sluglock]');
+  if(locked)locked.innerHTML=BLOG.draft.slug_locked?'<span class="badge">\u2713 Slug locked (published)</span>':'<span class="counter">Publish ke baad slug permanent ho jayega.</span>';
+  var cover=blogEl('blogCoverPrev');
+  if(cover)cover.innerHTML=BLOG.draft.cover_image_url?'<div class="cover-ph" style="border-radius:12px;aspect-ratio:1200/630"><span>VP</span><img src="'+esc(BLOG.draft.cover_image_url)+'" alt="'+esc(BLOG.draft.cover_image_alt||'Cover preview')+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px" onerror="this.remove()"></div>':'<div class="cover-ph" style="border-radius:12px;aspect-ratio:1200/630"><span>VP</span></div>';
+  var coverRm=blogEl('blogCoverRemove');if(coverRm)coverRm.style.display=BLOG.draft.cover_image_url?'inline-block':'none';
+  var slugPrev=blogEl('blogSlugPrev');if(slugPrev)slugPrev.textContent=BLOG_SITE+'/blog/'+(BLOG.draft.slug||'your-slug');
+}
+function blogSync(){
+  blogSyncInputs();blogSyncMeta();
+  blogRepaint('titleopts');blogRepaint('faqs');blogRepaint('links');blogRepaint('facts');blogRepaint('notes');
+  var titleEl=blogEl('blogEditorTitle');if(titleEl)titleEl.textContent=BLOG.draft.title||'Untitled blog';
+  var stat=blogEl('blogStatusPill');if(stat)stat.innerHTML=blogStatusPill(BLOG.draft);
+}
+function blogStatusPill(p){
+  var st=String(p.status||'Draft').toLowerCase();
+  return '<span class="statuspill '+st+'">'+esc(p.status||'Draft')+'</span>';
+}
+function blogRepaint(name){
+  var map={titleopts:'blogTitleOpts',faqs:'blogFaqs',links:'blogLinks',facts:'blogFacts',notes:'blogNotes'};
+  var el=blogEl(map[name]);if(!el)return;
+  if(name==='titleopts')el.innerHTML=blogTitleOptsHtml();
+  if(name==='faqs')el.innerHTML=blogFaqsHtml();
+  if(name==='links')el.innerHTML=blogLinksHtml();
+  if(name==='facts')el.innerHTML=blogFactsHtml();
+  if(name==='notes')el.innerHTML=blogNotesHtml();
+}
+
+function blogNotesHtml(){
+  var notes=BLOG.draft.experience_notes||[];
+  return notes.map(function(n,i){
+    return '<div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px">'
+      +'<textarea class="inp" rows="2" data-bn="'+i+'" placeholder="Kya aapne khud kiya? (fact only \u2014 AI isi se likhega)">'+esc(n)+'</textarea>'
+      +'<button type="button" class="iconbtn danger" data-bact="rmnote" data-i="'+i+'" title="Remove">\u2715</button>'
+    +'</div>';
+  }).join('')
+  +(notes.length<5?'<button type="button" class="smallbtn" data-bact="addnote">+ Add experience note</button>':'<span class="counter">Maximum 5 notes.</span>');
+}
+function blogTitleOptsHtml(){
+  var t=BLOG.draft.title_options||[];
+  if(!t.length)return '<div class="counter">Abhi koi AI title nahi. "Generate 3 titles" dabayein ya khud title likhein.</div>';
+  return '<div class="titleopts">'+t.map(function(x,i){
+    return '<button type="button" class="titleopt" data-bact="picktitle" data-i="'+i+'"><b>'+(i+1)+'.</b>'+esc(x)+'</button>';
+  }).join('')+'</div>';
+}
+function blogFaqsHtml(){
+  var faqs=BLOG.draft.faqs||[];
+  return faqs.map(function(f,i){
+    return '<div class="faqedit"><div class="q">FAQ '+(i+1)+'</div>'
+      +'<input class="inp" type="text" data-fq="'+i+'" placeholder="Question" value="'+esc(f&&f.question||'')+'" style="margin-bottom:6px">'
+      +'<textarea class="inp" rows="2" data-fa="'+i+'" placeholder="Short, honest answer">'+esc(f&&f.answer||'')+'</textarea>'
+      +'<button type="button" class="iconbtn danger" data-bact="rmfaq" data-i="'+i+'" style="margin-top:6px">Remove</button></div>';
+  }).join('')
+  +(faqs.length<5?'<button type="button" class="smallbtn" data-bact="addfaq">+ Add FAQ</button>':'<span class="counter">Maximum 5 FAQs.</span>');
+}
+function blogLinksHtml(){
+  var chosen=(BLOG.draft.internal_links||[]).map(function(l){return l.slug;});
+  var list=publishedList();
+  if(!list.length)return '<div class="counter">Koi published blog nahi hai \u2014 pehle ek blog publish karein, phir internal links milenge.</div>';
+  return '<div class="linkslist">'+list.map(function(p){
+    var on=chosen.indexOf(p.slug)!==-1;
+    return '<label class="linkrow" style="cursor:pointer"><input type="checkbox" data-link="'+esc(p.slug)+'" '+(on?'checked':'')+' style="accent-color:var(--accent)">'
+      +'<b>'+esc(p.title)+'</b><small>/'+esc(p.slug)+'</small></label>';
+  }).join('')+'</div><span class="counter">2\u20133 links chunein (best match).</span>';
+}
+function blogFactsHtml(){
+  var facts=BLOG.draft.facts||[];
+  if(!facts.length)return '<div class="counter">Abhi koi fact nahi. "Extract from blog" ya "AI facts list" dabayein. Har number/claim yahan aana chahiye.</div>';
+  return facts.map(function(f,i){
+    return '<div class="factrow '+(f.checked?'checked':'')+'"><input type="checkbox" data-fcheck="'+i+'" '+(f.checked?'checked':'')+'>'
+      +'<textarea rows="2" data-fact="'+i+'">'+esc(f.text)+'</textarea>'
+      +'<button type="button" data-bact="rmfact" data-i="'+i+'" title="Remove">\u2715</button></div>';
+  }).join('')+'<div class="counter">Saare facts tick karna zaroori hai \u2014 publish gate.</div>';
+}
+
+/* ---------------- editor view ---------------- */
+function blogEditorHtml(){
+  var p=BLOG.draft;
+  var isPub=p.status==='Published';
+  var isSch=p.status==='Scheduled';
+  var header='<div class="blog-head"><div><button class="backlink" type="button" data-bact="back">\u2190 All blogs</button>'
+    +'<h3 id="blogEditorTitle">'+esc(p.title||'Untitled blog')+'</h3>'
+    +'<p class="sub" id="blogStatusPill">'+blogStatusPill(p)+' <span class="counter">'+(BLOG.id?'Saved':'Not saved yet')+' \u00b7 '+(p.source==='ai'?'AI draft':'manual')+'</span></p></div>'
+    +'<div class="sp"></div><div class="blog-actions">'
+      +'<button class="btn soft sm" type="button" data-bact="preview">Preview</button>'
+      +'<button class="btn soft sm" type="button" data-bact="save">Save draft</button>'
+      +'<button class="btn sm" type="button" data-bact="opencal">'+(isPub?'Open live \u2197':(isSch?'Reschedule':'Publish / Schedule'))+'</button>'
+    +'</div></div>'
+    +'<div id="blogStepper">'+blogStepsHtml()+'</div>';
+
+  var step1='<div class="panel"><div class="blogpanel-title"><h3>1. Keyword & your experience</h3><span class="blogstep">You fill</span></div>'
+    +'<p class="note">AI sirf inhi notes se aapka experience likhega. Koi number ya achievement khud se nahi jodega.</p>'
+    +'<div class="field"><div class="lab"><span>Focus keyword</span><em>2\u20135 words \u00b7 one blog = one keyword</em><span class="counter" data-counter="focus_keyword"></span></div>'
+      +'<input class="inp" type="text" data-bf="focus_keyword" placeholder="how to make a portfolio website" value="'+esc(p.focus_keyword)+'"></div>'
+    +'<div class="field"><div class="lab"><span>My experience notes</span><em>3\u20135 real points from your own work</em></div><div id="blogNotes">'+blogNotesHtml()+'</div></div>'
+    +'<div class="field"><div class="lab"><span>Target reader</span><em>kis ke liye likh rahe hain</em></div>'
+      +'<textarea class="inp" rows="2" data-bf="target_reader" placeholder="Beginner students in Kaithal who know basic HTML">'+esc(p.target_reader)+'</textarea></div>'
+    +'<div class="field"><div class="lab"><span>Language</span></div><select class="inp" data-bf="language">'
+      +bc().LANGUAGES.map(function(l){return '<option'+(p.language===l?' selected':'')+'>'+esc(l)+'</option>';}).join('')
+    +'</select></div>'
+    +'<div class="setrow" style="margin-top:4px"><button class="btn sm" type="button" data-bact="ai" data-ai="titles">Generate 3 titles \u2192</button>'
+    +'<span class="counter">Keyword + notes + reader zaroori hai.</span></div></div>';
+
+  var step2='<div class="panel"><div class="blogpanel-title"><h3>2. Title & slug</h3><span class="blogstep">AI + You</span></div>'
+    +'<div class="field"><div class="lab"><span>Blog title</span><em>40\u201365 characters \u00b7 keyword included</em><span class="counter" data-counter="title"></span></div>'
+      +'<div class="slugrow"><input class="inp" type="text" data-bf="title" placeholder="How to Make a Portfolio Website That Gets Noticed" value="'+esc(p.title)+'">'
+      +'<button class="regenerate" type="button" data-bact="ai" data-ai="field" data-field="title">Regenerate</button></div></div>'
+    +'<div id="blogTitleOpts">'+blogTitleOptsHtml()+'</div>'
+    +'<div class="field"><div class="lab"><span>Slug</span><em>3\u20136 words \u00b7 lowercase \u00b7 hyphens</em><span class="counter" data-counter="slug"></span></div>'
+      +'<div class="slugrow"><input class="inp" type="text" data-bf="slug" placeholder="make-portfolio-website" value="'+esc(p.slug)+'" '+(p.slug_locked?'disabled':'')+'>'
+      +'<button class="regenerate" type="button" data-bact="slugify" '+(p.slug_locked?'disabled':'')+'>From title</button>'
+      +'<button class="regenerate" type="button" data-bact="ai" data-ai="field" data-field="slug" '+(p.slug_locked?'disabled':'')+'>Regenerate</button></div>'
+      +'<div class="slugprefix" id="blogSlugPrev">'+esc(BLOG_SITE)+'/blog/'+esc(p.slug||'your-slug')+'</div>'
+      +'<div data-sluglock style="margin-top:5px">'+(p.slug_locked?'<span class="badge">\u2713 Slug locked (published)</span>':'<span class="counter">Publish ke baad slug permanent ho jayega.</span>')+'</div></div></div>';
+
+  var step3='<div class="panel"><div class="blogpanel-title"><h3>3. Outline \u2014 approve before writing</h3><span class="blogstep">Human approval</span></div>'
+    +'<p class="note">AI pehle sirf outline banayega. Aap approve karoge tabhi full blog likha jayega. Format: <b>## H2</b> aur <b>### H3</b>.</p>'
+    +'<textarea class="inp htmlsource" rows="10" data-outline style="min-height:210px;font-family:inherit;font-size:13.5px" placeholder="## What is a portfolio website&#10;### Why it matters&#10;## Step by step plan">'+esc(bc().outlineToText(p.outline))+'</textarea>'
+    +'<div class="setrow" style="margin-top:10px">'
+      +'<button class="btn sm" type="button" data-bact="ai" data-ai="outline">'+(p.outline.length?'Regenerate outline':'Generate outline')+'</button>'
+      +'<button class="btn soft sm" type="button" data-bact="addh2">+ Add H2</button>'
+      +'<button class="btn '+(p.outline_approved?'soft':'')+' sm" type="button" data-bact="approve">'+(p.outline_approved?'\u2713 Outline approved':'Approve outline')+'</button>'
+      +'<span class="counter" data-outline-count>'+(p.outline.length||0)+' H2 sections</span>'
+    +'</div></div>';
+  var step4='<div class="panel"><div class="blogpanel-title"><h3>4. Blog content</h3><span class="blogstep">AI + You</span></div>'
+    +'<div class="rtoolbar">'
+      +'<button type="button" data-bact="cmd" data-cmd="formatBlock" data-val="H2">H2</button>'
+      +'<button type="button" data-bact="cmd" data-cmd="formatBlock" data-val="H3">H3</button>'
+      +'<button type="button" data-bact="cmd" data-cmd="formatBlock" data-val="P">P</button>'
+      +'<span class="sepv"></span>'
+      +'<button type="button" data-bact="cmd" data-cmd="bold"><b>B</b></button>'
+      +'<button type="button" data-bact="cmd" data-cmd="italic"><i>I</i></button>'
+      +'<button type="button" data-bact="cmd" data-cmd="insertUnorderedList">\u2022 List</button>'
+      +'<button type="button" data-bact="cmd" data-cmd="insertOrderedList">1. List</button>'
+      +'<button type="button" data-bact="cmd" data-cmd="formatBlock" data-val="BLOCKQUOTE">Quote</button>'
+      +'<span class="sepv"></span>'
+      +'<button type="button" data-bact="cmd" data-cmd="createLink">Link</button>'
+      +'<button type="button" data-bact="richimg">Image</button>'
+      +'<button type="button" data-bact="cmd" data-cmd="removeFormat">Clear</button>'
+    +'</div>'
+    +'<div class="rte" id="blogRich" contenteditable="true" data-bf="content_html" data-rich="1" role="textbox" aria-multiline="true"></div>'
+    +'<div class="rte-meta"><span id="blogWordLine"></span><span class="counter" data-counter="content_html"></span><span>H1 mat likhein \u2014 title hi H1 hai.</span></div>'
+    +'<div class="setrow" style="margin-top:10px">'
+      +'<button class="btn sm" type="button" data-bact="ai" data-ai="full">'+(p.content_html?'Regenerate full blog':'Write full blog')+'</button>'
+      +'<button class="btn soft sm" type="button" data-bact="ai" data-ai="check">Review draft</button>'
+      +'<button class="btn ghost sm" type="button" data-bact="richimg">Insert image + alt</button>'
+    +'</div><div id="blogCheck"></div></div>';
+
+  var step5='<div class="panel"><div class="blogpanel-title"><h3>5. SEO fields</h3><span class="blogstep">AI + You</span></div>'
+    +'<div class="setrow" style="margin:0 0 14px"><button class="btn soft sm" type="button" data-bact="ai" data-ai="seo">AI: fill all SEO fields</button>'
+      +'<span class="counter">Blog content likhne ke baad ek click me meta, tags, FAQs, alt text.</span></div>'
+    +'<div class="field"><div class="lab"><span>Meta title</span><em>max 60 characters</em><span class="counter" data-counter="meta_title"></span></div>'
+      +'<div class="slugrow"><input class="inp" type="text" data-bf="meta_title" maxlength="120" value="'+esc(p.meta_title)+'" placeholder="Make a Portfolio Website | Vivek Pawar">'
+      +'<button class="regenerate" type="button" data-bact="ai" data-ai="field" data-field="meta_title">Regenerate</button></div></div>'
+    +'<div class="field"><div class="lab"><span>Meta description</span><em>140\u2013160 characters</em><span class="counter" data-counter="meta_description"></span></div>'
+      +'<div class="slugrow"><textarea class="inp" rows="2" data-bf="meta_description" placeholder="Learn how to make a portfolio website\u2026">'+esc(p.meta_description)+'</textarea>'
+      +'<button class="regenerate" type="button" data-bact="ai" data-ai="field" data-field="meta_description">Regenerate</button></div></div>'
+    +'<div class="field"><div class="lab"><span>Excerpt (card summary)</span><em>max 200 characters</em><span class="counter" data-counter="excerpt"></span></div>'
+      +'<div class="slugrow"><textarea class="inp" rows="2" data-bf="excerpt" placeholder="1\u20132 line summary">'+esc(p.excerpt)+'</textarea>'
+      +'<button class="regenerate" type="button" data-bact="ai" data-ai="field" data-field="excerpt">Regenerate</button></div></div>'
+    +'<div class="two" style="gap:14px"><div class="field"><div class="lab"><span>Category</span></div><select class="inp" data-bf="category">'
+      +bc().CATEGORIES.map(function(c){return '<option'+(p.category===c?' selected':'')+'>'+esc(c)+'</option>';}).join('')
+    +'</select></div>'
+    +'<div class="field"><div class="lab"><span>Tags</span><em>3\u20136, comma separated</em><span class="counter" data-counter="tags"></span></div>'
+      +'<div class="slugrow"><input class="inp" type="text" data-tags value="'+esc((p.tags||[]).join(', '))+'" placeholder="portfolio, html, career">'
+      +'<button class="regenerate" type="button" data-bact="ai" data-ai="field" data-field="tags">Regenerate</button></div></div></div>'
+    +'<div class="field"><div class="lab"><span>Cover image (1200\u00d7630, under 300 KB)</span><em>Supabase Storage preferred</em></div>'
+      +'<div id="blogCoverPrev" style="margin-bottom:10px">'+(p.cover_image_url?'<div class="cover-ph" style="border-radius:12px;aspect-ratio:1200/630"><span>VP</span><img src="'+esc(p.cover_image_url)+'" alt="'+esc(p.cover_image_alt||'Cover preview')+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px" onerror="this.remove()"></div>':'<div class="cover-ph" style="border-radius:12px;aspect-ratio:1200/630"><span>VP</span></div>')+'</div>'
+      +'<input class="inp" type="url" data-bf="cover_image_url" placeholder="https://\u2026 image URL" value="'+esc(p.cover_image_url)+'" style="margin-bottom:8px">'
+      +'<div class="setrow"><button class="btn soft sm" type="button" data-bact="uploadcover">Upload image</button>'
+      +'<button class="btn ghost sm" type="button" data-bact="validateimg">Check URL</button>'
+      +'<button class="btn ghost sm" type="button" data-bact="rmcover" id="blogCoverRemove" style="'+(p.cover_image_url?'':'display:none')+'">Remove</button></div></div>'
+    +'<div class="field"><div class="lab"><span>Image alt text</span><em>5\u201315 words \u00b7 every image needs alt</em><span class="counter" data-counter="cover_image_alt"></span></div>'
+      +'<div class="slugrow"><input class="inp" type="text" data-bf="cover_image_alt" value="'+esc(p.cover_image_alt)+'" placeholder="Laptop screen showing a dark theme portfolio homepage">'
+      +'<button class="regenerate" type="button" data-bact="ai" data-ai="field" data-field="image_alt">Regenerate</button></div></div>'
+    +'<div class="field"><div class="lab"><span>FAQs</span><em>3\u20135 real questions</em></div><div id="blogFaqs">'+blogFaqsHtml()+'</div>'
+      +'<button class="regenerate" type="button" data-bact="ai" data-ai="field" data-field="faqs" style="margin-top:8px">Regenerate FAQs</button></div>'
+    +'<div class="field"><div class="lab"><span>Internal links</span><em>2\u20133 published blogs</em></div><div id="blogLinks">'+blogLinksHtml()+'</div>'
+      +'<button class="regenerate" type="button" data-bact="ai" data-ai="field" data-field="internal_links" style="margin-top:8px">Suggest links</button></div></div>';
+
+  var step6='<div class="panel"><div class="blogpanel-title"><h3>6. Facts to check</h3><span class="blogstep">Human check</span></div>'
+    +'<p class="note">Blog ka har number, date, price aur claim yahan hona chahiye. Sab tick kiye bina publish nahi hoga.</p>'
+    +'<div id="blogFacts">'+blogFactsHtml()+'</div>'
+    +'<div class="setrow" style="margin-top:10px">'
+      +'<button class="btn soft sm" type="button" data-bact="extractfacts">Extract from blog</button>'
+      +'<button class="btn soft sm" type="button" data-bact="ai" data-ai="facts">'+(p.facts.length?'Regenerate facts list':'AI facts list')+'</button>'
+      +'<button class="btn ghost sm" type="button" data-bact="addfact">+ Add fact</button>'
+    +'</div>'
+    +'<label class="fieldcheck" style="margin-top:14px"><input type="checkbox" data-bf="facts_checked" '+(p.facts_checked?'checked':'')+'><span><b>Facts Checked</b><small>Maine har fact khud verify kar liya hai.</small></span></label></div>';
+
+  var step7='<div class="panel"><div class="blogpanel-title"><h3>7. Review, publish & schedule</h3><span class="blogstep">You only</span></div>'
+    +'<div class="two" style="gap:14px"><div class="field"><div class="lab"><span>Current status</span></div><div>'+blogStatusPill(p)
+      +(p.published_at?'<div class="counter" style="margin-top:6px">Published: '+esc(bc().formatDateTime(p.published_at))+'</div>':'')
+      +(p.scheduled_for?'<div class="counter" style="margin-top:6px">Scheduled: '+esc(bc().formatDateTime(p.scheduled_for))+'</div>':'')+'</div></div>'
+    +'<div class="field"><div class="lab"><span>Schedule date & time</span><em>aapke browser timezone me</em></div>'
+      +'<input class="inp" type="datetime-local" id="blogScheduleAt" value="'+esc(blogLocalInput(p.scheduled_for))+'"></div></div>'
+    +'<label class="fieldcheck" style="margin-bottom:12px"><input type="checkbox" data-bf="noindex" '+(p.noindex?'checked':'')+'><span><b>Hide from Google (noindex)</b><small>Default off. On karne par post sitemap/Google se hat jayega.</small></span></label>'
+    +'<label class="fieldcheck" style="margin-bottom:10px"><input type="checkbox" data-bf="readthrough_checked" '+(p.readthrough_checked?'checked':'')+'><span><b>I read the full blog</b><small>Check every line for strange text, mixed language and unsupported claims.</small></span></label>'
+    +'<label class="fieldcheck" style="margin-bottom:12px"><input type="checkbox" data-bf="image_rights_checked" '+(p.image_rights_checked?'checked':'')+'><span><b>Image use is permitted</b><small>Confirm all cover and in-blog images are yours or from a free-use source.</small></span></label>'
+    +'<div class="setrow">'
+      +'<button class="btn sm" type="button" data-bact="save">Save draft</button>'
+      +'<button class="btn sm" type="button" data-bact="publish">Publish now</button>'
+      +'<button class="btn soft sm" type="button" data-bact="schedule">Schedule</button>'
+      +((p.status==='Published'||p.status==='Scheduled')?'<button class="btn ghost sm" type="button" data-bact="unpublish">Move to draft</button>':'')
+      +(BLOG.id?'<button class="btn danger sm" type="button" data-bact="delete">Delete</button>':'')
+    +'</div>'
+    +'<p class="counter" style="margin-top:10px">AI kabhi khud publish ya schedule nahi karta \u2014 ye buttons sirf aapke liye hain.</p></div>';
+
+  var side='<div class="blog-side">'
+    +'<div class="panel"><h3>AI Blog Agent</h3><div id="blogAiStatus">'+blogAiStatusHtml()+'</div>'
+      +'<p class="note" style="margin-top:8px">AI key sirf Render server par rehti hai, browser me kabhi nahi.</p></div>'
+    +'<div class="panel"><h3>SEO performance</h3><div id="blogScore">'+blogScoreHtml()+'</div></div>'
+    +'<div class="panel"><h3>Publish gate</h3><div id="blogIssuesBox">'+blogIssuesHtml()+'</div></div>'
+    +'<div class="panel"><h3>Post details</h3><div class="autolist">'
+      +'<div class="row"><span>Words</span><b id="blogWorkflow">'+blogWordCount(p.content_html)+'</b></div>'
+      +'<div class="row"><span>Reading time</span><b>'+blogReading(p.content_html)+' min</b></div>'
+      +'<div class="row"><span>Last updated</span><b>'+esc(p.updated_at?bc().formatDateTime(p.updated_at):'\u2014')+'</b></div>'
+      +'<div class="row"><span>Slug locked</span><b>'+(p.slug_locked?'Yes':'No')+'</b></div>'
+    +'</div></div>'
+  +'</div>';
+
+  return header+'<div class="blog-editor" id="blogEditor"><div class="blog-main">'
+    +step1+step2+step3+step4+step5+step6+step7
+    +'</div>'+side+'</div>';
+}
+function blogLocalInput(iso){
+  if(!iso)return '';
+  var d=new Date(iso);if(isNaN(d.getTime()))return '';
+  function p(n){return (n<10?'0':'')+n;}
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());
+}
+
+function renderBlogEditor(c){
+  c.innerHTML=blogEditorHtml();
+  var rich=blogEl('blogRich');if(rich)rich.innerHTML=BLOG.draft.content_html||'';
+  c.onclick=blogEditorClick;
+  c.oninput=blogEditorInput;
+  c.onchange=blogEditorInput;
+  blogSyncMeta();
+  blogAiStatus('');
+}
+
+function blogEditorInput(e){
+  var t=e.target,p=BLOG.draft;
+  if(!p)return;
+  if(t.hasAttribute('data-bf')){
+    var n=t.getAttribute('data-bf');
+    if(t.getAttribute('data-rich')==='1'){p.content_html=t.innerHTML;p.readthrough_checked=false;p.image_rights_checked=false;}
+    else if(t.type==='checkbox')p[n]=t.checked;
+    else p[n]=t.value;
+    if(n==='cover_image_url'){p.image_rights_checked=false;blogSyncInputs();}
+  }else if(t.hasAttribute('data-bn')){
+    var i=Number(t.getAttribute('data-bn'));p.experience_notes[i]=t.value;
+  }else if(t.hasAttribute('data-tags')){
+    p.tags=String(t.value||'').split(',').map(function(x){return x.trim().toLowerCase();}).filter(Boolean);
+  }else if(t.hasAttribute('data-outline')){
+    var o=bc().parseOutline(t.value);
+    p.outline=o;p.outline_approved=false;
+    var ap=document.querySelector('[data-bact="approve"]');if(ap){ap.textContent='Approve outline';}
+    var cnt=document.querySelector('[data-outline-count]');if(cnt)cnt.textContent=o.length+' H2 sections';
+  }else if(t.hasAttribute('data-fq')){
+    var qi=Number(t.getAttribute('data-fq'));if(!p.faqs[qi])p.faqs[qi]={question:'',answer:''};p.faqs[qi].question=t.value;
+  }else if(t.hasAttribute('data-fa')){
+    var ai=Number(t.getAttribute('data-fa'));if(!p.faqs[ai])p.faqs[ai]={question:'',answer:''};p.faqs[ai].answer=t.value;
+  }else if(t.hasAttribute('data-fact')){
+    var fi=Number(t.getAttribute('data-fact'));if(p.facts[fi])p.facts[fi].text=t.value;
+  }else if(t.hasAttribute('data-fcheck')){
+    var ci=Number(t.getAttribute('data-fcheck'));if(p.facts[ci]){p.facts[ci].checked=t.checked;t.parentNode.classList.toggle('checked',t.checked);}
+  }else if(t.hasAttribute('data-link')){
+    var slug=t.getAttribute('data-link');
+    var cur=(p.internal_links||[]).filter(function(l){return l.slug!==slug;});
+    if(t.checked){
+      var found=publishedList().filter(function(x){return x.slug===slug;})[0];
+      if(found){
+        if(cur.length>=3){t.checked=false;toast('Sirf 3 internal links allowed hain.','bad');}
+        else cur.push({title:found.title,slug:found.slug});
+      }
+    }
+    p.internal_links=cur;
+  }
+  blogSyncMeta();
+}
+
+function blogEditorClick(e){
+  var b=e.target.closest('[data-bact]');
+  if(!b)return;
+  e.preventDefault();
+  var act=b.getAttribute('data-bact');
+  var p=BLOG.draft;
+
+  if(act==='back'){BLOG.view='list';BLOG.draft=null;BLOG.id=null;renderBlog();return;}
+  if(act==='preview'){blogPreview();return;}
+  if(act==='save'){blogSave(false);return;}
+  if(act==='opencal'){
+    if(p.status==='Published'&&p.slug){window.open(blogSiteUrl(p.slug),'_blank','noopener');return;}
+    var scheduleInput=blogEl('blogScheduleAt');
+    if(scheduleInput)scheduleInput.scrollIntoView({behavior:'smooth',block:'center'});
+    toast('Publish ya Schedule button niche review panel me hai.');return;
+  }
+  if(act==='addnote'){
+    if(p.experience_notes.length>=5)return;
+    p.experience_notes.push('');blogRepaint('notes');blogSyncMeta();return;
+  }
+  if(act==='rmnote'){var ni=Number(b.getAttribute('data-i'));p.experience_notes.splice(ni,1);blogRepaint('notes');blogSyncMeta();return;}
+  if(act==='picktitle'){p.title=(p.title_options||[])[Number(b.getAttribute('data-i'))]||p.title;blogSyncInputs();blogSyncMeta();return;}
+  if(act==='slugify'){
+    if(p.slug_locked){toast('Published slug change nahi ho sakta.','bad');return;}
+    p.slug=bc().slugify(p.title||p.focus_keyword);blogSyncInputs();blogSyncMeta();return;
+  }
+  if(act==='addh2'){
+    var txt=document.querySelector('[data-outline]');
+    txt.value=(txt.value?txt.value.replace(/\s+$/,''):'')+'\n## New section';
+    p.outline=bc().parseOutline(txt.value);p.outline_approved=false;blogSyncMeta();return;
+  }
+  if(act==='approve'){
+    if((p.outline||[]).length<5||(p.outline||[]).length>8){toast('Outline me 5–8 H2 sections hone chahiye.','bad');return;}
+    if((p.outline||[]).length<5||(p.outline||[]).length>8){toast('Outline me 5–8 H2 headings hone chahiye.','bad');return;}
+    var keywordHeadings=(p.outline||[]).filter(function(row){return bc().keywordIn(row.h2,p.focus_keyword);}).length;
+    if(keywordHeadings<1){toast('Focus keyword kam se kam ek H2 heading me hona chahiye.','bad');return;}
+    p.outline_approved=!p.outline_approved;renderBlog();
+    toast(p.outline_approved?'Outline approve ho gaya \u2014 ab full blog likh sakte hain.':'Outline approval hata diya.','ok');return;
+  }
+  if(act==='cmd'){
+    document.getElementById('blogRich').focus();
+    var cmd=b.getAttribute('data-cmd'),val=b.getAttribute('data-val')||null;
+    if(cmd==='createLink'){
+      val=prompt('Link URL daalein (https://\u2026 ya /blog/\u2026)','https://');
+      if(!val)return;
+    }
+    try{document.execCommand(cmd,false,val);}catch(err){}
+    p.content_html=document.getElementById('blogRich').innerHTML;p.readthrough_checked=false;p.image_rights_checked=false;blogSyncMeta();return;
+  }
+  if(act==='richimg'){blogInsertImage();return;}
+  if(act==='uploadcover'){blogUploadCover();return;}
+  if(act==='rmcover'){p.cover_image_url='';p.cover_image_alt='';p.image_rights_checked=false;blogSyncInputs();blogSyncMeta();return;}
+  if(act==='validateimg'){blogValidateCover();return;}
+  if(act==='addfaq'){if(p.faqs.length>=5)return;p.faqs.push({question:'',answer:''});blogRepaint('faqs');blogSyncMeta();return;}
+  if(act==='rmfaq'){p.faqs.splice(Number(b.getAttribute('data-i')),1);blogRepaint('faqs');blogSyncMeta();return;}
+  if(act==='addfact'){p.facts.push({text:'',checked:false});blogRepaint('facts');blogSyncMeta();return;}
+  if(act==='rmfact'){p.facts.splice(Number(b.getAttribute('data-i')),1);blogRepaint('facts');blogSyncMeta();return;}
+  if(act==='extractfacts'){
+    if(!String(p.content_html||'').trim()){toast('Pehle blog content likhein.','bad');return;}
+    var found=bc().extractFacts(p.content_html);mergeFacts(found,'extract');blogRepaint('facts');blogSyncMeta();toast(found.length+' facts mile.','ok');return;
+  }
+  if(act==='publish'){blogPublish();return;}
+  if(act==='schedule'){blogSchedule();return;}
+  if(act==='unpublish'){blogUnpublish();return;}
+  if(act==='delete'){blogDelete();return;}
+  if(act==='ai'){
+    var action=b.getAttribute('data-ai');
+    var need={
+      titles:'Pehle keyword, 3 experience notes aur target reader bharein.',
+      outline:'Pehle keyword aur experience notes bharein.',
+      full:'Outline approve karein, phir full blog likhein.',
+      seo:'Pehle blog content likhein.',
+      facts:'Pehle blog content likhein.',
+      check:'Pehle blog content likhein.',
+      field:'Pehle title ya blog content likhein.'
+    }[action]||'';
+    if(action==='full'&&!p.outline_approved){toast(need||'Outline approve karein.','bad');return;}
+    if(action==='titles'&&(!String(p.focus_keyword).trim()||p.experience_notes.filter(function(x){return String(x||'').trim();}).length<3)){toast(need,'bad');return;}
+    if((action==='outline'||action==='facts'||action==='seo'||action==='check')&&!String(p.content_html||'').trim()&&action!=='outline'){toast(need,'bad');return;}
+    var field=b.getAttribute('data-field')||'';
+    if(field==='internal_links'&&!publishedList().length){toast('Pehle ek blog publish karein, phir internal links milenge.','bad');return;}
+    if(action!=='check'&&BLOG.id&&(p.status==='Published'||p.status==='Scheduled')){
+      toast('AI result Draft ke roop me save hoga; existing live/scheduled post update nahi hoga.','');
+    }
+    blogAi(action,field);return;
+  }
+  if(act==='schedule-open'){return;}
+}
+function mergeFacts(list,mode){
+  var p=BLOG.draft,seen={};
+  (p.facts||[]).forEach(function(f){if(f&&f.text)seen[String(f.text).toLowerCase()]=f;});
+  (list||[]).forEach(function(f){
+    var tx=typeof f==='string'?f:(f&&f.text);
+    tx=String(tx||'').trim();if(!tx)return;
+    var k=tx.toLowerCase();
+    if(seen[k])return;
+    p.facts.push({text:tx,checked:false});
+    seen[k]=1;
+  });
+}
+
+/* ---------------- AI ---------------- */
+function blogAi(action,field){
+  if(BLOG.aiBusy)return;
+  var p=BLOG.draft;
+  var label={titles:'Generating 3 titles',outline:'Building outline',full:'Writing full blog (800\u20131500 words)',seo:'Filling SEO fields',facts:'Building facts list',check:'Reviewing draft',field:'Regenerating '+field}[action]||'AI working';
+  BLOG.aiBusy=label;blogAiStatus(label);document.body.classList.add('blog-busy');
+  var payload;
+  if(action==='field')payload={field:field,post:blogClone(p),published:publishedList()};
+  else if(action==='seo')payload=Object.assign(blogClone(p),{published:publishedList()});
+  else payload=blogClone(p);
+  blogReq('/api/blog/ai',{method:'POST',body:{action:action,input:payload}}).then(function(res){
+    BLOG.aiConfigured=true;
+    var r=(res&&res.result)||{};
+    if(action==='titles'){p.title_options=r.titles||[];if(!String(p.title).trim()&&p.title_options[0])p.title=p.title_options[0];if(!String(p.slug).trim()&&r.slug)p.slug=r.slug;blogRepaint('titleopts');}
+    else if(action==='outline'){p.outline=r.outline||[];p.outline_approved=false;}
+    else if(action==='full'){p.content_html=bc().sanitizeHtml(r.html||'');p.source='ai';p.facts=p.facts||[];mergeFacts(r.facts||[],'ai');if(p.workflow_stage<6)p.workflow_stage=6;var rich=blogEl('blogRich');if(rich)rich.innerHTML=p.content_html;blogRepaint('facts');}
+    else if(action==='seo'){['meta_title','meta_description','excerpt'].forEach(function(k){if(r[k])p[k]=r[k];});if(r.image_alt)p.cover_image_alt=r.image_alt;if(Array.isArray(r.tags)&&r.tags.length)p.tags=r.tags;if(Array.isArray(r.faqs)&&r.faqs.length)p.faqs=r.faqs;if(Array.isArray(r.internal_links))p.internal_links=r.internal_links;blogRepaint('faqs');blogRepaint('links');}
+    else if(action==='facts'){p.facts=r.facts||[];blogRepaint('facts');}
+    else if(action==='field'){
+      ['title','slug','meta_title','meta_description','excerpt','image_alt'].forEach(function(k){if(r[k])p[k==='image_alt'?'cover_image_alt':k]=r[k];});
+      if(Array.isArray(r.tags))p.tags=r.tags;
+      if(Array.isArray(r.faqs))p.faqs=r.faqs;
+      if(Array.isArray(r.internal_links))p.internal_links=r.internal_links;
+      if(field==='title'&&Array.isArray(r.titles))p.title_options=r.titles;
+      blogRepaint('faqs');blogRepaint('links');blogRepaint('titleopts');
+    }
+    else if(action==='check'){
+      var box=blogEl('blogCheck');
+      if(box)box.innerHTML='<div class="checkresult"><b>'+esc(r.summary||'Review ready')+'</b>'
+        +((r.issues&&r.issues.length)?'<ul>'+r.issues.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'<p style="margin:6px 0 0;color:#0E7C46">Koi major issue nahi mila.</p>')+'</div>';
+    }
+    if(action!=='check'){
+      p.ai_generated_this_edit=true;
+      p.source='ai';
+      p.readthrough_checked=false;
+      if(BLOG.id&&(p.status==='Published'||p.status==='Scheduled')){
+        p.status='Draft';
+        p.scheduled_for=null;
+      }
+    }
+    blogSyncInputs();blogSyncMeta();
+    toast(action!=='check'&&BLOG.id?'AI draft ready. Save it as Draft; publishing remains a separate action.':label+' ready.','ok');
+  }).catch(function(e){
+    if(e&&(e.code==='ai_not_configured'||e.status===503))BLOG.aiConfigured=false;
+    toast((e&&e.message)||'AI request failed.','bad');
+    blogAiStatus('');
+  }).then(function(){
+    BLOG.aiBusy='';document.body.classList.remove('blog-busy');
+    blogAiStatus('');
+  });
+}
+
+/* ---------------- images ---------------- */
+function blogCompress(file,maxW,maxH,quality,crop){
+  return new Promise(function(res,rej){
+    if(!file||['image/jpeg','image/png','image/webp'].indexOf(String(file.type||'').toLowerCase())===-1){rej(new Error('Sirf JPG / PNG / WEBP image chalegi.'));return;}
+    var rd=new FileReader();
+    rd.onerror=function(){rej(new Error('File read nahi hui.'));};
+    rd.onload=function(){
+      var img=new Image();
+      img.onerror=function(){rej(new Error('Image open nahi hui.'));};
+      img.onload=function(){
+        var w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+        var scale=crop?Math.max(maxW/w,maxH/h):Math.min(1,Math.min(maxW/w,maxH/h));
+        var cw=Math.round(w*scale),chh=Math.round(h*scale);
+        var sx=0,sy=0,sw=w,sh=h;
+        if(crop){
+          sw=Math.min(w,maxW/scale);sh=Math.min(h,maxH/scale);
+          sx=(w-sw)/2;sy=(h-sh)/2;cw=maxW;chh=maxH;
+        }
+        var c=document.createElement('canvas');c.width=cw;c.height=chh;
+        var ctx=c.getContext('2d');ctx.fillStyle='#10286B';ctx.fillRect(0,0,cw,chh);
+        ctx.drawImage(img,sx,sy,sw,sh,0,0,cw,chh);
+        var out='',bytes=Infinity;
+        var qualities=[quality||0.82,0.72,0.62,0.52,0.42,0.32,0.22,0.15];
+        function encode(){
+          for(var qi=0;qi<qualities.length;qi++){
+            try{out=c.toDataURL('image/jpeg',qualities[qi]);}
+            catch(e){rej(new Error('Image optimize nahi hui. Dusri image try karein.'));return false;}
+            var comma=out.indexOf(',');
+            var encoded=comma<0?'':out.slice(comma+1);
+            bytes=Math.floor(encoded.length*3/4)-(encoded.endsWith('==')?2:(encoded.endsWith('=')?1:0));
+            if(bytes<=300*1024)return true;
+          }
+          return false;
+        }
+        var fits=encode();
+        while(!fits&&(c.width>640||c.height>640)){
+          var smaller=document.createElement('canvas');
+          smaller.width=Math.max(1,Math.round(c.width*0.85));
+          smaller.height=Math.max(1,Math.round(c.height*0.85));
+          smaller.getContext('2d').drawImage(c,0,0,smaller.width,smaller.height);
+          c=smaller;cw=c.width;chh=c.height;fits=encode();
+        }
+        if(!fits){rej(new Error('Image 300 KB se kam nahi ho saki. Chhoti image ya doosra format try karein.'));return;}
+        res({data:out,w:cw,h:chh,bytes:bytes});
+      };
+      img.src=rd.result;
+    };
+    rd.readAsDataURL(file);
+  });
+}
+function blogUpload(dataUrl){
+  if(!REMOTE||!SB)return Promise.reject(new Error('Supabase login zaroori hai.'));
+  var blob=dataURLtoBlob(dataUrl);
+  var name='blog-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.jpg';
+  return SB.storage.from('blog-images').upload(name,blob,{contentType:'image/jpeg',upsert:false}).then(function(r){
+    if(r.error){
+      var m=String(r.error.message||'');
+      if(/bucket|not found/i.test(m))throw new Error('Storage bucket "blog-images" missing hai. supabase-blog-migration.sql chalayein.');
+      throw r.error;
+    }
+    return SB.storage.from('blog-images').getPublicUrl(name).data.publicUrl;
+  });
+}
+function blogChooseFile(){
+  return new Promise(function(res){
+    var inp=document.createElement('input');inp.type='file';inp.accept='image/jpeg,image/png,image/webp';
+    inp.onchange=function(){res(inp.files&&inp.files[0]||null);};
+    inp.click();
+  });
+}
+function blogUploadCover(){
+  blogChooseFile().then(function(f){
+    if(!f)return;
+    toast('Image 1200\u00d7630 me compress ho rahi hai\u2026');
+    return blogCompress(f,1200,630,0.82,true).then(function(out){
+      return blogUpload(out.data);
+    }).then(function(url){
+        BLOG.draft.cover_image_url=url;BLOG.draft.image_rights_checked=false;
+      blogSyncInputs();blogSyncMeta();toast('Cover image upload ho gayi.','ok');
+    });
+  }).catch(function(e){toast((e&&e.message)||'Upload failed.','bad');});
+}
+function blogValidateCover(){
+  var url=String(BLOG.draft.cover_image_url||'').trim();
+  if(!url){toast('Pehle image URL daalein ya upload karein.','bad');return;}
+  if(!/^https:\/\//i.test(url)){toast('Image URL https:// se start hona chahiye.','bad');return;}
+  toast('URL check ho raha hai\u2026');
+  blogReq('/api/blog/admin/validate-image',{method:'POST',body:{url:url}}).then(function(r){
+    blogSyncInputs();blogSyncMeta();
+    toast(r.message||'Image URL theek hai.','ok');
+  }).catch(function(e){toast((e&&e.message)||'URL check failed.','bad');});
+}
+function blogInsertImage(){
+  var rich=blogEl('blogRich');
+  if(!rich)return;
+  var useFile=confirm('OK = apne computer se image upload karein\nCancel = HTTPS image URL daalein');
+  if(useFile){
+    blogChooseFile().then(function(f){
+      if(!f)return;
+      return blogCompress(f,1200,1200,0.82,false).then(function(out){return blogUpload(out.data);}).then(function(url){
+        insert(url);
+      });
+    }).catch(function(e){toast((e&&e.message)||'Upload failed.','bad');});
+  }else{
+    var url=prompt('HTTPS image URL','https://');
+    if(!url)return;
+    if(!/^https:\/\//i.test(url)){toast('HTTPS URL chahiye.','bad');return;}
+    blogReq('/api/blog/admin/validate-image',{method:'POST',body:{url:url}}).then(function(){insert(url);}).catch(function(e){toast((e&&e.message)||'Image URL galat hai.','bad');});
+  }
+  function insert(url){
+    var alt=prompt('Image alt text (5\u201315 words, describe the image)','');
+    if(!alt||!alt.trim()){toast('Alt text zaroori hai \u2014 image insert nahi hui.','bad');return;}
+    var html='<figure><img src="'+esc(url)+'" alt="'+esc(alt.trim())+'"><figcaption>'+esc(alt.trim())+'</figcaption></figure><p><br></p>';
+    rich.focus();
+    try{document.execCommand('insertHTML',false,html);}catch(e){rich.innerHTML+=html;}
+    BLOG.draft.content_html=rich.innerHTML;BLOG.draft.readthrough_checked=false;BLOG.draft.image_rights_checked=false;blogSyncMeta();
+    toast('Image insert ho gayi.','ok');
+  }
+}
+
+/* ---------------- save / publish ---------------- */
+function blogPostBody(){
+  var p=blogClone(BLOG.draft);
+  ['id','created_at','updated_at','published_at','slug_locked','seo_score','reading_time','canonical_url','author_name'].forEach(function(k){delete p[k];});
+  p.focus_keyword=String(p.focus_keyword||'').trim();
+  p.title=String(p.title||'').trim();
+  p.meta_title=String(p.meta_title||'').trim();
+  p.meta_description=String(p.meta_description||'').trim();
+  p.excerpt=String(p.excerpt||'').trim();
+  p.cover_image_url=String(p.cover_image_url||'').trim();
+  p.cover_image_alt=String(p.cover_image_alt||'').trim();
+  p.experience_notes=(p.experience_notes||[]).map(function(x){return String(x||'').trim();}).filter(Boolean);
+  p.faqs=(p.faqs||[]).filter(function(f){return f&&String(f.question||'').trim()&&String(f.answer||'').trim();});
+  p.facts=(p.facts||[]).filter(function(f){return f&&String(f.text||'').trim();});
+  p.internal_links=(p.internal_links||[]).filter(function(l){return l&&l.slug;});
+  return p;
+}
+function blogSave(silent){
+  if(BLOG.saving)return Promise.resolve(null);
+  if(!String(BLOG.draft.title||'').trim()){toast('Title zaroori hai.','bad');return Promise.resolve(null);}
+  if(BLOG.draft.ai_generated_this_edit)BLOG.draft.status='Draft';
+  BLOG.saving=true;if(!silent)toast('Saving draft\u2026');
+  var body=blogPostBody();
+  var req=BLOG.id
+    ? blogReq('/api/blog/admin/posts/'+BLOG.id,{method:'PUT',body:body})
+    : blogReq('/api/blog/admin/posts',{method:'POST',body:body});
+  return req.then(function(res){
+    BLOG.saving=false;
+    var post=res&&res.post;
+    if(post){
+      BLOG.id=post.id;
+      BLOG.draft=blogFromRow(post);
+      var idx=-1;
+      BLOG.posts.forEach(function(x,i){if(String(x.id)===String(post.id))idx=i;});
+      if(idx>=0)BLOG.posts[idx]=post;else BLOG.posts.unshift(post);
+      BLOG.loaded=true;
+    }
+    blogSync();
+    var st=blogEl('blogStatusPill');if(st)st.innerHTML=blogStatusPill(BLOG.draft)+' <span class="counter">Saved just now \u00b7 '+(BLOG.draft.source==='ai'?'AI draft':'manual')+'</span>';
+    if(!silent)toast('Draft save ho gaya.','ok');
+    return post;
+  }).catch(function(e){
+    BLOG.saving=false;
+    if(e&&e.code==='duplicate_slug')toast('Ye slug already used hai \u2014 doosra slug chunein.','bad');
+    else if(e&&e.code==='duplicate_keyword')toast('Ye keyword already used hai \u2014 doosra keyword chunein.','bad');
+    else if(e&&e.code==='duplicate_description')toast('Ye meta description already used hai \u2014 unique description likhein.','bad');
+    else if(e&&(e.code==='blog_table_missing'||e.status===503))toast('blog_posts table nahi hai \u2014 pehle supabase-blog-migration.sql chalayein.','bad');
+    else toast((e&&e.message)||'Save failed.','bad');
+    return null;
+  });
+}
+function blogPublish(){
+  var issues=blogIssues();
+  if(issues.length){toast(issues[0],'bad');var ib=blogEl('blogIssuesBox');if(ib)ib.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  if(!confirm('Publish this blog now? Ye turant /blog par live ho jayega.'))return;
+  BLOG.draft.status='Published';
+  blogSave(true).then(function(post){
+    if(!post)return null;
+    toast('Publishing\u2026');
+    return blogReq('/api/blog/admin/posts/'+post.id+'/publish',{method:'POST',body:{}});
+  }).then(function(res){
+    if(!res||!res.post)return;
+    BLOG.draft=blogFromRow(res.post);
+    BLOG.posts=BLOG.posts.map(function(x){return String(x.id)===String(res.post.id)?res.post:x;});
+    blogSync();renderBlog();
+    toast('Blog publish ho gaya \u2014 live hai!','ok');
+  }).catch(function(e){toast((e&&e.message)||'Publish failed.','bad');});
+}
+function blogSchedule(){
+  var el=blogEl('blogScheduleAt');
+  var v=el?el.value:'';
+  if(!v){toast('Schedule date aur time chunein.','bad');return;}
+  var d=new Date(v);
+  if(isNaN(d.getTime())){toast('Date galat hai.','bad');return;}
+  if(d.getTime()<Date.now()+30000){toast('Schedule time future me hona chahiye.','bad');return;}
+  var issues=blogIssues();
+  if(issues.length){toast(issues[0],'bad');return;}
+  BLOG.draft.scheduled_for=d.toISOString();BLOG.draft.status='Scheduled';
+  blogSave(true).then(function(post){
+    if(!post)return null;
+    toast('Scheduling\u2026');
+    return blogReq('/api/blog/admin/posts/'+post.id+'/schedule',{method:'POST',body:{scheduled_for:d.toISOString()}});
+  }).then(function(res){
+    if(!res||!res.post)return;
+    BLOG.draft=blogFromRow(res.post);
+    BLOG.posts=BLOG.posts.map(function(x){return String(x.id)===String(res.post.id)?res.post:x;});
+    blogSync();renderBlog();
+    toast('Blog schedule ho gaya: '+bc().formatDateTime(res.post.scheduled_for),'ok');
+  }).catch(function(e){toast((e&&e.message)||'Schedule failed.','bad');});
+}
+function blogUnpublish(){
+  if(!BLOG.id){return;}
+  if(!confirm('Move this blog back to Draft? Ye public /blog se hat jayega.'))return;
+  blogReq('/api/blog/admin/posts/'+BLOG.id+'/unpublish',{method:'POST',body:{}}).then(function(res){
+    if(res&&res.post){BLOG.draft=blogFromRow(res.post);BLOG.posts=BLOG.posts.map(function(x){return String(x.id)===String(res.post.id)?res.post:x;});}
+    blogSync();renderBlog();toast('Blog draft me chala gaya.','ok');
+  }).catch(function(e){toast((e&&e.message)||'Unpublish failed.','bad');});
+}
+function blogDelete(){
+  if(!BLOG.id)return;
+  if(!confirm('Delete this blog permanently?'))return;
+  blogReq('/api/blog/admin/posts/'+BLOG.id,{method:'DELETE'}).then(function(){
+    BLOG.posts=BLOG.posts.filter(function(x){return String(x.id)!==String(BLOG.id);});
+    BLOG.view='list';BLOG.id=null;BLOG.draft=null;renderBlog();
+    toast('Blog delete ho gaya.','ok');
+  }).catch(function(e){toast((e&&e.message)||'Delete failed.','bad');});
+}
+
+/* ---------------- preview ---------------- */
+function blogPreview(){
+  var p=BLOG.draft,html=bc().sanitizeHtml(p.content_html||'');
+  var faqs=(p.faqs||[]).filter(function(f){return f&&f.question&&f.answer;});
+  var links=(p.internal_links||[]);
+  var box=document.createElement('div');
+  box.className='preview-modal';
+  box.innerHTML='<div class="preview-card"><div class="preview-top"><b>Preview \u00b7 '+(p.status||'Draft')+'</b>'
+    +'<span class="modal-close" data-close="1">Close \u2715</span></div><div class="preview-body">'
+    +(p.cover_image_url?'<img src="'+esc(p.cover_image_url)+'" alt="'+esc(p.cover_image_alt||'Cover image')+'">':'')
+    +'<p class="pmeta">'+esc(p.category||'Blog')+' \u00b7 '+blogReading(html)+' min read'+(p.published_at?' \u00b7 '+esc(bc().formatDate(p.published_at)):'')+'</p>'
+    +'<h1>'+esc(p.title||'Untitled blog')+'</h1>'
+    +(p.excerpt?'<p style="color:#5A6B99;font-size:16px">'+esc(p.excerpt)+'</p>':'')
+    +'<div>'+html+'</div>'
+    +(links.length?'<h2>Related reading</h2><ul>'+links.map(function(l){return '<li><a href="'+esc(blogSiteUrl(l.slug))+'" target="_blank" rel="noopener">'+esc(l.title||l.slug)+'</a></li>';}).join('')+'</ul>':'')
+    +(faqs.length?'<h2>Frequently asked questions</h2>'+faqs.map(function(f){return '<details><summary>'+esc(f.question)+'</summary><p>'+esc(f.answer)+'</p></details>';}).join(''):'')
+    +'<div class="author" style="display:flex;gap:12px;margin-top:24px;background:#F7F9FF;border-radius:14px;padding:14px"><b>Vivek Pawar</b><span style="color:#5A6B99;font-size:13px">Digital Marketer &amp; AI Enthusiast \u00b7 Kaithal, Haryana</span></div>'
+    +'</div></div>';
+  document.body.appendChild(box);
+  function close(){box.remove();document.removeEventListener('keydown',key);}
+  function key(e){if(e.key==='Escape')close();}
+  box.addEventListener('click',function(e){if(e.target===box||e.target.getAttribute('data-close'))close();});
+  document.addEventListener('keydown',key);
 }
 
 /* =========================================================
@@ -1143,6 +2322,7 @@ function lock(){
   try{sessionStorage.removeItem(SKEY);}catch(e){}
   clearSavedSessions();
   USER=null;
+  BLOG.token='';BLOG.posts=[];BLOG.loaded=false;BLOG.view='list';BLOG.id=null;BLOG.draft=null;
   if(REMOTE&&SB){try{SB.auth.signOut();}catch(e){}}
 }
 function loginError(m){document.getElementById('loginErr').textContent=m||'Login failed.';}
@@ -1167,6 +2347,7 @@ function doLogin(){
         return;
       }
       USER=r.data.user;
+      BLOG.token=(r.data.session&&r.data.session.access_token)||'';
       unlock();loadRemote();
     }).catch(function(e){
       btn.disabled=false;btn.textContent='Sign in \u2192';

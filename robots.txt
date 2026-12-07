@@ -6,3 +6,4 @@ Disallow: /supabase-setup.sql
 Disallow: /README.txt
 
 Sitemap: https://vivek-portfolio-umber.vercel.app/sitemap.xml
+Sitemap: https://vivek-portfolio-umber.vercel.app/blog-sitemap.xml
