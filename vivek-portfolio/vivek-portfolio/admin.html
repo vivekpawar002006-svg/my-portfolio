@@ -1381,6 +1381,127 @@ function blogNew(){
   window.scrollTo({top:0,behavior:'auto'});
 }
 
+/* ---------- Auto Generate Blog ---------- */
+function blogAutoGenOpen(){
+  var overlay=h('<div class="preview-modal" style="z-index:400"></div>');
+  var card=h('<div class="preview-card" style="max-width:560px"></div>');
+  card.innerHTML='<div class="preview-top"><b>\u26A1 Auto Generate Blog</b><button class="modal-close" type="button" data-ag="close">Close</button></div>'
+    +'<div class="preview-body" style="padding:22px 26px">'
+    +'<p class="note" style="margin:0 0 14px">Sirf 4 fields bharein — AI baaki sab khud generate karega (titles, outline, 800\u20131500 words, SEO, FAQs, facts). Result Draft me save hoga; publish aap karenge.</p>'
+    +'<div class="field"><div class="lab"><span>Focus keyword</span><em>2\u20135 words</em></div><input class="inp" id="agKw" type="text" placeholder="how to make a portfolio website" value=""></div>'
+    +'<div class="field"><div class="lab"><span>Target reader</span></div><textarea class="inp" id="agReader" rows="2" placeholder="Beginner students who know basic HTML"></textarea></div>'
+    +'<div class="field"><div class="lab"><span>Language</span></div><select class="inp" id="agLang">'+bc().LANGUAGES.map(function(l){return '<option>'+esc(l)+'</option>';}).join('')+'</select></div>'
+    +'<div class="field"><div class="lab"><span>Experience notes</span><em>3\u20135 real points (one per line)</em></div><textarea class="inp" id="agNotes" rows="5" placeholder="I built a pharma website for a client in Jind.\nI learned SEO by doing, not by reading.\nMy first blog took 4 hours to write."></textarea></div>'
+    +'<div id="agProgress" style="margin-top:10px"></div>'
+    +'<div class="setrow" style="margin-top:14px"><button class="btn" type="button" data-ag="run">\u26A1 Generate \u2192</button><button class="btn ghost sm" type="button" data-ag="close">Cancel</button></div>'
+    +'</div>';
+  overlay.appendChild(card);
+  document.body.appendChild(overlay);
+  overlay.querySelector('[data-ag="close"]').addEventListener('click',function(){overlay.remove();});
+  overlay.querySelector('[data-ag="run"]').addEventListener('click',function(){blogAutoGenRun(overlay);});
+  overlay.addEventListener('click',function(e){if(e.target===overlay)overlay.remove();});
+}
+
+function blogAutoGenRun(overlay){
+  var kw=(overlay.querySelector('#agKw').value||'').trim();
+  var reader=(overlay.querySelector('#agReader').value||'').trim();
+  var lang=overlay.querySelector('#agLang').value;
+  var notes=(overlay.querySelector('#agNotes').value||'').split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);
+  if(!kw){toast('Focus keyword daalein.','bad');return;}
+  if(notes.length<3){toast('Kam se kam 3 experience notes daalein.','bad');return;}
+  if(!reader){toast('Target reader daalein.','bad');return;}
+
+  var progress=overlay.querySelector('#agProgress');
+  var runBtn=overlay.querySelector('[data-ag="run"]');
+  runBtn.disabled=true;runBtn.textContent='Generating\u2026';
+
+  var steps=['Titles \u2192','Outline \u2192','Write blog \u2192','SEO fields \u2192','Facts \u2192','Save draft'];
+  var stepIdx=0;
+  function setProgress(msg){progress.innerHTML='<div class="ailoading">'+esc(msg)+'</div>';}
+
+  // Start with a fresh draft
+  BLOG.id=null;
+  BLOG.draft=blogBlank();
+  BLOG.draft.focus_keyword=kw;
+  BLOG.draft.target_reader=reader;
+  BLOG.draft.language=lang;
+  BLOG.draft.experience_notes=notes;
+  BLOG.draft.outline_approved=false;
+
+  function fail(err){
+    runBtn.disabled=false;runBtn.textContent='\u26A1 Generate \u2192';
+    toast((err&&err.message)||'Auto generation failed.','bad');
+    setProgress('<div class="blog-banner bad" style="margin:0"><div><b>Failed.</b> '+(err&&err.message?esc(err.message):'Try again.')+' Partial results are in the editor.</div></div>');
+  }
+
+  // Step 1: Titles
+  setProgress('Step 1/6: Generating 3 titles\u2026');
+  blogReq('/api/blog/ai',{method:'POST',body:{action:'titles',input:blogClone(BLOG.draft)}}).then(function(res){
+    var r=(res&&res.result)||{};
+    BLOG.draft.title_options=r.titles||[];
+    if(!BLOG.draft.title_options.length)throw new Error('AI did not return valid titles. Try again.');
+    if(!String(BLOG.draft.title).trim()&&BLOG.draft.title_options[0])BLOG.draft.title=BLOG.draft.title_options[0];
+    if(!String(BLOG.draft.slug).trim()&&r.slug)BLOG.draft.slug=r.slug;
+    // Step 2: Outline
+    setProgress('Step 2/6: Building outline\u2026');
+    return blogReq('/api/blog/ai',{method:'POST',body:{action:'outline',input:blogClone(BLOG.draft)}});
+  }).then(function(res){
+    var r=(res&&res.result)||{};
+    BLOG.draft.outline=r.outline||[];
+    if(!BLOG.draft.outline.length)throw new Error('AI did not return a valid outline. Try again.');
+    BLOG.draft.outline_approved=true;
+    // Step 3: Full blog
+    setProgress('Step 3/6: Writing full blog (800\u20131500 words)\u2026');
+    return blogReq('/api/blog/ai',{method:'POST',body:{action:'full',input:blogClone(BLOG.draft)}});
+  }).then(function(res){
+    var r=(res&&res.result)||{};
+    BLOG.draft.content_html=bc().sanitizeHtml(r.html||'');
+    BLOG.draft.source='ai';
+    BLOG.draft.facts=BLOG.draft.facts||[];
+    if(Array.isArray(r.facts)&&r.facts.length){
+      var seen={};
+      (BLOG.draft.facts||[]).forEach(function(f){if(f&&f.text)seen[String(f.text).toLowerCase()]=1;});
+      r.facts.forEach(function(f){var tx=typeof f==='string'?f:(f&&f.text);tx=String(tx||'').trim();if(tx&&!seen[tx.toLowerCase()]){BLOG.draft.facts.push({text:tx,checked:false});seen[tx.toLowerCase()]=1;}});
+    }
+    if(BLOG.draft.workflow_stage<6)BLOG.draft.workflow_stage=6;
+    // Step 4: SEO fields
+    setProgress('Step 4/6: Filling SEO fields, tags, FAQs, alt text\u2026');
+    return blogReq('/api/blog/ai',{method:'POST',body:{action:'seo',input:Object.assign(blogClone(BLOG.draft),{published:publishedList()})}});
+  }).then(function(res){
+    var r=(res&&res.result)||{};
+    ['meta_title','meta_description','excerpt'].forEach(function(k){if(r[k])BLOG.draft[k]=r[k];});
+    if(r.image_alt)BLOG.draft.cover_image_alt=r.image_alt;
+    if(Array.isArray(r.tags)&&r.tags.length)BLOG.draft.tags=r.tags;
+    if(Array.isArray(r.faqs)&&r.faqs.length)BLOG.draft.faqs=r.faqs;
+    if(Array.isArray(r.internal_links))BLOG.draft.internal_links=r.internal_links;
+    // Step 5: Facts
+    setProgress('Step 5/6: Building facts checklist\u2026');
+    return blogReq('/api/blog/ai',{method:'POST',body:{action:'facts',input:blogClone(BLOG.draft)}});
+  }).then(function(res){
+    var r=(res&&res.result)||{};
+    if(Array.isArray(r.facts)&&r.facts.length)BLOG.draft.facts=r.facts;
+    // Step 6: Save as Draft
+    setProgress('Step 6/6: Saving as Draft\u2026');
+    BLOG.draft.ai_generated_this_edit=true;
+    BLOG.draft.status='Draft';
+    BLOG.draft.scheduled_for=null;
+    return blogSave(true);
+  }).then(function(post){
+    if(!post)throw new Error('Save failed. Try again.');
+    BLOG.view='edit';BLOG.notice='';
+    overlay.remove();
+    renderBlog();
+    window.scrollTo({top:0,behavior:'auto'});
+    toast('Auto-generated blog saved as Draft. Review and publish when ready.','ok');
+  }).catch(fail);
+}
+oldString">
+function blogNew(){
+  BLOG.id=null;BLOG.draft=blogBlank();BLOG.view='edit';BLOG.notice='';
+  renderBlog();
+  window.scrollTo({top:0,behavior:'auto'});
+}
+
 function blogIssues(){
   if(!bc())return ['Blog library load nahi hui. Page refresh karein.'];
   var others=BLOG.posts.filter(function(p){return String(p.id)!==String(BLOG.id);});
@@ -1461,6 +1582,7 @@ function blogListHtml(){
    +'</div>'
    +'<div class="blog-toolbar">'
      +'<button class="btn" data-bact="new" type="button">+ New blog</button>'
+     +'<button class="btn soft sm" data-bact="autogen" type="button">\u26A1 Auto Generate Blog</button>'
      +'<input class="inp" id="blogSearch" type="search" placeholder="Search title or keyword\u2026" value="'+esc(BLOG.q)+'">'
      +'<select class="inp" id="blogFilter">'
        +['All','Draft','Scheduled','Published'].map(function(s){return '<option'+(BLOG.filter===s?' selected':'')+'>'+s+'</option>';}).join('')
@@ -1490,8 +1612,9 @@ function renderBlog(){
   if(BLOG.view==='edit'&&BLOG.draft){renderBlogEditor(c);return;}
   c.onclick=null;c.oninput=null;c.onchange=null;
   c.innerHTML=blogListHtml();
-  var nw=c.querySelector('[data-bact="new"]');if(nw)nw.addEventListener('click',blogNew);
-  var rf=c.querySelector('[data-bact="refresh"]');if(rf)rf.addEventListener('click',function(){BLOG.loaded=false;blogLoad(true);});
+var nw=c.querySelector('[data-bact="new"]');if(nw)nw.addEventListener('click',blogNew);
+var ag=c.querySelector('[data-bact="autogen"]');if(ag)ag.addEventListener('click',blogAutoGenOpen);
+var rf=c.querySelector('[data-bact="refresh"]');if(rf)rf.addEventListener('click',function(){BLOG.loaded=false;blogLoad(true);});
   var s=c.querySelector('#blogSearch');
   if(s)s.addEventListener('input',function(){BLOG.q=s.value;renderBlog();var ns=document.getElementById('blogSearch');if(ns){ns.focus();try{ns.setSelectionRange(ns.value.length,ns.value.length);}catch(e){}}});
   var f=c.querySelector('#blogFilter');
