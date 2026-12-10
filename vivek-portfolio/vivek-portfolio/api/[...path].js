@@ -103,9 +103,13 @@ module.exports = async (req, res) => {
 
     if (blogApi && (urlPath === '/blog' || urlPath.startsWith('/blog/') || urlPath === '/blog-sitemap.xml' || urlPath === '/api/blog' || urlPath.startsWith('/api/blog/') || urlPath === '/api/blog-sitemap.xml')) {
       let normalizedPath = urlPath;
+      // SSR pages: strip /api/blog prefix, keep admin and AI routes intact
       if (urlPath === '/api/blog') normalizedPath = '/blog';
-      else if (urlPath.startsWith('/api/blog/')) normalizedPath = '/blog' + urlPath.slice('/api/blog'.length);
       else if (urlPath === '/api/blog-sitemap.xml') normalizedPath = '/blog-sitemap.xml';
+      else if (urlPath.startsWith('/api/blog/') && !urlPath.startsWith('/api/blog/admin/') && !urlPath.startsWith('/api/blog/ai')) {
+        normalizedPath = '/blog' + urlPath.slice('/api/blog'.length);
+      }
+      // /api/blog/admin/* and /api/blog/ai/* pass as-is to blogApi.route()
       return await blogApi.route(req, res, normalizedPath, query, config);
     }
 
