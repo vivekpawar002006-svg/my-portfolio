@@ -90,17 +90,26 @@ module.exports = async (req, res) => {
     return res.status(204).end();
   }
 
+  // CORS headers for all cross-origin responses (frontend on GitHub Pages)
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+
   try {
     if (urlPath === '/api/health') return await handleHealth(req, res, config);
     if (urlPath === '/api/content') return await handleContent(req, res, config);
     const tableMatch = urlPath.match(/^\/api\/content\/([a-z_]+)$/);
     if (tableMatch) return await handleContentTable(req, res, config, tableMatch[1]);
 
-    if (blogApi && (urlPath === '/blog' || urlPath.startsWith('/blog/') || urlPath === '/blog-sitemap.xml' || urlPath.startsWith('/api/blog/'))) {
-      return await blogApi.route(req, res, urlPath, query, config);
+    if (blogApi && (urlPath === '/blog' || urlPath.startsWith('/blog/') || urlPath === '/blog-sitemap.xml' || urlPath === '/api/blog' || urlPath.startsWith('/api/blog/') || urlPath === '/api/blog-sitemap.xml')) {
+      let normalizedPath = urlPath;
+      if (urlPath === '/api/blog') normalizedPath = '/blog';
+      else if (urlPath.startsWith('/api/blog/')) normalizedPath = '/blog' + urlPath.slice('/api/blog'.length);
+      else if (urlPath === '/api/blog-sitemap.xml') normalizedPath = '/blog-sitemap.xml';
+      return await blogApi.route(req, res, normalizedPath, query, config);
     }
 
-    if (urlPath.startsWith('/api/blog/') && !blogApi) {
+    if ((urlPath.startsWith('/api/blog/') || urlPath === '/api/blog' || urlPath === '/api/blog-sitemap.xml') && !blogApi) {
       return res.status(503).json({ error: 'blog_unavailable', message: 'Blog modules not loaded.' });
     }
 

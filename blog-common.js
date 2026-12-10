@@ -1,5 +1,5 @@
 /* ============================================================================
-   BLOG COMMON — shared by the public site, the admin panel and the Render API
+   BLOG COMMON — shared by the public site, the admin panel and the Vercel API
    ----------------------------------------------------------------------------
    Is file mein blog ke limits, slug/HTML helpers, fact extraction, SEO score
    aur validation hain. Browser mein window.VPBlog banta hai; Node mein

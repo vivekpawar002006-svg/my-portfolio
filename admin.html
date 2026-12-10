@@ -1324,7 +1324,7 @@ function blogToken(){
 }
 function blogReq(path,opts){
   opts=opts||{};
-  if(!CFG.apiBase)return Promise.reject(new Error('supabase-config.js me apiBase (Render backend URL) set karein.'));
+  if(!CFG.apiBase)return Promise.reject(new Error('supabase-config.js me apiBase (backend URL) set karein.'));
   return blogToken().then(function(t){
     var headers={Accept:'application/json'};
     if(opts.body!==undefined)headers['Content-Type']='application/json';
@@ -1531,9 +1531,9 @@ function blogListHtml(){
   if(!REMOTE){
     banner='<div class="blog-banner bad"><div><b>Supabase login zaroori hai.</b><br>Blog Manager sirf online admin panel me chalta hai, owner login ke baad.</div></div>';
   }else if(!CFG.apiBase){
-    banner='<div class="blog-banner bad"><div><b>Render backend URL missing.</b><br>supabase-config.js me <b>apiBase</b> set karein, warna AI aur SSR blog kaam nahi karega.</div></div>';
+    banner='<div class="blog-banner bad"><div><b>Backend URL missing.</b><br>supabase-config.js me <b>apiBase</b> set karein, warna AI aur SSR blog kaam nahi karega.</div></div>';
   }else if(BLOG.error){
-    banner='<div class="blog-banner bad"><div><b>Blogs load nahi hue.</b><br>'+esc(BLOG.error)+'<br>Check karein: SQL migration chalayi? Render backend live hai?</div></div>';
+    banner='<div class="blog-banner bad"><div><b>Blogs load nahi hue.</b><br>'+esc(BLOG.error)+'<br>Check karein: SQL migration chalayi? Backend live hai?</div></div>';
   }else{
     banner='<div class="blog-banner info"><div><b>AI Blog Agent.</b> AI sirf draft likhta hai \u2014 publish ya schedule hamesha aap karte hain. Har fact check karna zaroori hai.</div></div>';
   }
@@ -1688,7 +1688,7 @@ function blogSyncCounters(){
 }
 function blogAiStatusHtml(){
   if(BLOG.aiConfigured===null)return '<span class="counter">AI status check ho raha hai\u2026</span>';
-  if(!BLOG.aiConfigured)return '<div class="gateline" style="color:#8A5A0B">AI key Render par set nahi hai. <b>AI_API_KEY</b> add karke redeploy karein. Manual editing phir bhi chalegi.</div>';
+  if(!BLOG.aiConfigured)return '<div class="gateline" style="color:#8A5A0B">AI key backend server par set nahi hai. <b>AI_API_KEY</b> add karke redeploy karein. Manual editing phir bhi chalegi.</div>';
   return '<span class="badge ok">\u2713 AI ready</span> <span class="counter">'+(BLOG.aiModel?esc(BLOG.aiModel):'configured')+'</span>';
 }
 function blogAiStatus(label){
@@ -1948,7 +1948,7 @@ function blogEditorHtml(){
 
   var side='<div class="blog-side">'
     +'<div class="panel"><h3>AI Blog Agent</h3><div id="blogAiStatus">'+blogAiStatusHtml()+'</div>'
-      +'<p class="note" style="margin-top:8px">AI key sirf Render server par rehti hai, browser me kabhi nahi.</p></div>'
+      +'<p class="note" style="margin-top:8px">AI key sirf backend server par rehti hai, browser me kabhi nahi.</p></div>'
     +'<div class="panel"><h3>SEO performance</h3><div id="blogScore">'+blogScoreHtml()+'</div></div>'
     +'<div class="panel"><h3>Publish gate</h3><div id="blogIssuesBox">'+blogIssuesHtml()+'</div></div>'
     +'<div class="panel"><h3>Post details</h3><div class="autolist">'

@@ -1,1 +1,1 @@
-{"rewrites":[]}
+{"rewrites":[{"source":"/blog","destination":"/api/blog"},{"source":"/blog/:path*","destination":"/api/blog/:path*"},{"source":"/blog-sitemap.xml","destination":"/api/blog-sitemap.xml"}]}
