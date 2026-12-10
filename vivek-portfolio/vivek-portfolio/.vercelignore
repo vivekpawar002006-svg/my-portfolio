@@ -1,7 +1,6 @@
 .env
 .env.*
 .gitignore
-admin.html
 start-admin.sh
 README.txt
 supabase-setup.sql
