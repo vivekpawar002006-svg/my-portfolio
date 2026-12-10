@@ -49,9 +49,8 @@ Then open **http://127.0.0.1:8080/admin.html**. Or extract
 ## 🛠 Tech Stack
 
 - HTML, CSS, JavaScript
+- Vercel (public site and serverless API) + GitHub Pages (admin panel)
 - Supabase (Auth, Postgres, Storage, Realtime)
-- Render (read-only JSON API: `https://my-portfolio-twgp.onrender.com`)
-- Vercel (public site) + GitHub Pages (admin panel)
 
 ## 📁 Project Structure
 

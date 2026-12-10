@@ -472,7 +472,7 @@ if(LS)applyData(LS);
 <script>
 /* =========================================================================
    DATA LOADER
-   1) Initial load  -> GET {apiBase}/api/content   (backend API)
+   1) Initial load  -> GET {apiBase}/api/content   (Vercel API)
    2) Fallback      -> direct Supabase read         (same data, API down ho to)
    3) Realtime      -> Supabase channel, fresh direct read (no stale cache)
    4) Last resort   -> localStorage cache + static markup (already rendered)
