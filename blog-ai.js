@@ -58,7 +58,7 @@ async function chat(config, messages, opts) {
   opts = opts || {};
   if (!config.aiApiKey) {
     throw new HttpError(503, 'ai_not_configured',
-      'AI is not configured. Add AI_API_KEY (and optionally AI_BASE_URL / AI_MODEL) to the Render service, then redeploy.');
+      'AI is not configured. Add AI_API_KEY (and optionally AI_BASE_URL / AI_MODEL) to the Vercel project environment, then redeploy.');
   }
 
   const body = {
@@ -98,7 +98,7 @@ async function chat(config, messages, opts) {
 
   if (!res) {
     throw new HttpError(502, 'ai_unreachable',
-      'The AI provider did not respond. Check the Render logs and AI_API_KEY.', lastErr ? String(lastErr.message) : null);
+      'The AI provider did not respond. Check the Vercel function logs and AI_API_KEY.', lastErr ? String(lastErr.message) : null);
   }
 
   const text = await res.text();
@@ -109,7 +109,7 @@ async function chat(config, messages, opts) {
       detail = (j.error && (j.error.message || j.error)) || detail;
     } catch { /* keep raw */ }
     if (res.status === 401 || res.status === 403) {
-      throw new HttpError(502, 'ai_auth', 'The AI provider rejected the API key. Check AI_API_KEY on Render.');
+      throw new HttpError(502, 'ai_auth', 'The AI provider rejected the API key. Check AI_API_KEY in the Vercel project environment.');
     }
     throw new HttpError(502, 'ai_error', 'AI provider error (' + res.status + '): ' + String(detail).slice(0, 300));
   }

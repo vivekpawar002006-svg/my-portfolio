@@ -75,7 +75,7 @@ HOW IT WORKS AFTER SETUP
     aapke browser par bhi bina password dashboard nahi khol sakta.
   - Uploaded photos go to Storage bucket "portfolio"; only public URLs are
     stored in the database (DB stays small).
-  - Public site: GET https://my-portfolio-twgp.onrender.com/api/content (Render)
+  - Public site: GET https://vivek-portfolio-umber.vercel.app/api/content (Vercel)
     Backend down ho to seedha Supabase se padsa jata hai.
   - portfolio.html loads the same tables and subscribes to realtime changes,
     so the portfolio updates without a refresh.
@@ -89,9 +89,9 @@ BLOG (AI Blog Agent)
   Blog sitemap: https://vivek-portfolio-umber.vercel.app/blog-sitemap.xml
   Manager:      admin.html -> sidebar -> Blog Manager (owner login required)
 
-  Pages /api are server-rendered by the Render backend, so the full blog text
-  is in the HTML source (no client-only rendering). Vercel rewrites /blog,
-  /blog/<slug> and /blog-sitemap.xml to the Render backend (vercel.json).
+  Vercel serverless functions read Supabase and render the public blog on the
+  server, so the full blog text is in the HTML source (no client-only rendering).
+  Vercel rewrites /blog, /blog/<slug> and /blog-sitemap.xml to those functions.
   Drafts and scheduled posts are never public: RLS only exposes Published.
 
   ONE-TIME SETUP (Supabase Dashboard -> SQL Editor)
@@ -104,22 +104,22 @@ BLOG (AI Blog Agent)
       keywords/descriptions, or a private existing blog-images bucket. Resolve
       such conditions manually; never drop existing data to bypass a check.
     - After approved execution, verify blog_posts RLS, Storage policies and
-      bucket visibility, Realtime membership and the pg_cron job. If pg_cron is
-      unavailable, configure the Render scheduler fallback.
+      bucket visibility, Realtime membership and the pg_cron job. Scheduled
+      publishing requires the Supabase pg_cron job; Vercel functions do not run
+      a persistent interval scheduler.
 
-  RENDER ENVIRONMENT (Settings -> Environment)
-    Required for AI:
-      AI_API_KEY=sk-...             (never put this in the repo or browser)
+  VERCEL ENVIRONMENT (Project Settings -> Environment Variables)
+      SUPABASE_URL=https://kkcqhgllyhlnjcmidvpr.supabase.co
+      SUPABASE_ANON_KEY=<existing Supabase anon/publishable key>
+      ADMIN_EMAIL=<existing owner email>
+      AI_API_KEY=<provider key>     (never put this in the repo or browser)
     Optional:
       AI_BASE_URL=https://api.openai.com/v1
       AI_MODEL=gpt-4o-mini
       AI_TIMEOUT_MS=90000
       PUBLIC_SITE_URL=https://vivek-portfolio-umber.vercel.app
-      BLOG_SCHEDULER=off            (only if you want to disable the fallback)
-      BLOG_SCHEDULE_INTERVAL_MS=60000
-    Set SUPABASE_URL, SUPABASE_ANON_KEY and ADMIN_EMAIL (or
-    SUPABASE_ADMIN_EMAIL) explicitly for Render. The local server can fall back
-    to supabase-config.js. Never set a service_role key.
+    Set SUPABASE_URL to the full HTTPS project URL shown above. Never set a
+    service_role key. The frontend apiBase must point to the Vercel origin.
 
   WORKFLOW (AI never publishes on its own)
     1. You type the focus keyword, 3-5 real experience notes, target reader
@@ -147,7 +147,8 @@ BLOG (AI Blog Agent)
       image (and warns if it is over 300 KB).
 
   IF AI SAYS "not configured"
-    AI_API_KEY is missing on Render. Add it in Render env and redeploy.
+    AI_API_KEY is missing from the Vercel project environment. Add it there
+    and redeploy.
     Manual writing, editing and publishing still work without AI.
 
   IF BLOG PAGE SHOWS "Blog is being set up"

@@ -81,7 +81,7 @@ module.exports = async (req, res) => {
   const config = loadConfig();
   const url = new URL(req.url, `https://${req.headers.host || 'localhost'}`);
   const urlPath = url.pathname;
-  const query = Object.fromEntries(url.searchParams);
+  const query = url.searchParams;
 
   if (req.method === 'OPTIONS') {
     res.setHeader('Access-Control-Allow-Origin', '*');
